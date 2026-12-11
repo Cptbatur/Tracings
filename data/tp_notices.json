@@ -1,6 +1,6 @@
 {
-  "last_updated": "2026-12-04T13:41:55.138434+00:00",
-  "total_notices": 3352,
+  "last_updated": "2026-12-11T17:26:18.532889+00:00",
+  "total_notices": 3410,
   "notices": [
     {
       "id": "397(T)/14",
@@ -26599,8 +26599,8 @@
       "number": 3633,
       "type": "T",
       "year": 2025,
-      "status": "active",
-      "cancelled_by": null,
+      "status": "cancelled",
+      "cancelled_by": "5871(T)/26",
       "cancels": [
         "4013(T)/23"
       ],
@@ -45884,8 +45884,8 @@
       "number": 5105,
       "type": "P",
       "year": 2016,
-      "status": "active",
-      "cancelled_by": null,
+      "status": "cancelled",
+      "cancelled_by": "5848(P)/26",
       "cancels": [
         "4295(P)/16"
       ],
@@ -69048,8 +69048,8 @@
       "number": 4901,
       "type": "T",
       "year": 2024,
-      "status": "active",
-      "cancelled_by": null,
+      "status": "cancelled",
+      "cancelled_by": "5850(T)/26",
       "cancels": [],
       "title": "TAIWAN - Wreck. Obstructions.",
       "region": "TAIWAN",
@@ -157322,8 +157322,8 @@
       "number": 1652,
       "type": "P",
       "year": 2026,
-      "status": "active",
-      "cancelled_by": null,
+      "status": "cancelled",
+      "cancelled_by": "5898(P)/26",
       "cancels": [],
       "title": "INDIAN OCEAN - Submarine cable.",
       "region": "INDIAN OCEAN",
@@ -162633,8 +162633,8 @@
       "number": 1919,
       "type": "T",
       "year": 2026,
-      "status": "active",
-      "cancelled_by": null,
+      "status": "cancelled",
+      "cancelled_by": "5724(T)/26",
       "cancels": [],
       "title": "KUWAIT - Wreck.",
       "region": "KUWAIT",
@@ -187347,8 +187347,8 @@
       "number": 3062,
       "type": "T",
       "year": 2026,
-      "status": "active",
-      "cancelled_by": null,
+      "status": "cancelled",
+      "cancelled_by": "5779(T)/26",
       "cancels": [],
       "title": "WEST INDIES - Cayman Islands - Buoyage.",
       "region": "WEST INDIES",
@@ -207240,8 +207240,8 @@
       "number": 4091,
       "type": "T",
       "year": 2026,
-      "status": "active",
-      "cancelled_by": null,
+      "status": "cancelled",
+      "cancelled_by": "5871(T)/26",
       "cancels": [],
       "title": "PORTUGAL - West Coast - Depths.",
       "region": "PORTUGAL",
@@ -219545,8 +219545,8 @@
       "number": 4493,
       "type": "T",
       "year": 2026,
-      "status": "active",
-      "cancelled_by": null,
+      "status": "cancelled",
+      "cancelled_by": "5845(T)/26",
       "cancels": [],
       "title": "NORTH SEA - United Kingdom Sector - Buoy.",
       "region": "NORTH SEA",
@@ -231083,8 +231083,8 @@
       "number": 5149,
       "type": "P",
       "year": 2026,
-      "status": "active",
-      "cancelled_by": null,
+      "status": "cancelled",
+      "cancelled_by": "5954(P)/26",
       "cancels": [],
       "title": "SCOTLAND - West Coast - Depths.",
       "region": "SCOTLAND",
@@ -236149,8 +236149,8 @@
       "number": 5348,
       "type": "P",
       "year": 2026,
-      "status": "active",
-      "cancelled_by": null,
+      "status": "cancelled",
+      "cancelled_by": "5778(P)/26",
       "cancels": [],
       "title": "SCOTLAND - East Coast - Depths.",
       "region": "SCOTLAND",
@@ -239527,8 +239527,8 @@
       "number": 5711,
       "type": "T",
       "year": 2026,
-      "status": "active",
-      "cancelled_by": null,
+      "status": "cancelled",
+      "cancelled_by": "5939(T)/26",
       "cancels": [],
       "title": "SWEDEN - West Coast - Dredged area. Works.",
       "region": "SWEDEN",
@@ -244475,6 +244475,2484 @@
       "center_lat": 18.341833,
       "center_lon": -94.453167,
       "geometry_type": "AREA",
+      "has_coordinates": true
+    },
+    {
+      "id": "5729(T)/26",
+      "number": 5729,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "ENGLAND - Bristol Channel - Buoy.",
+      "region": "ENGLAND",
+      "subject": "ENGLAND - Bristol Channel - Buoy.",
+      "text": "5729(T)/26 ENGLAND - Bristol Channel - Buoy.\nSource: Bideford Harbour Authority\n1. The Bideford Bar lateral light buoy, Q.G, in position 51° 04´·89N., 4° 14´·62W. is reported to be submerged.\n2. Mariners are advised to navigate with caution in the area.\n(ETRS89 DATUM)\nCharts affected - 1160 - 5608_5\n2.99\nWk50/26",
+      "coordinates": [
+        [
+          51.0815,
+          -4.243667
+        ]
+      ],
+      "segments": [],
+      "center_lat": 51.0815,
+      "center_lon": -4.243667,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5731(T)/26",
+      "number": 5731,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "ENGLAND - East Coast - Pontoon. Pier.",
+      "region": "ENGLAND",
+      "subject": "ENGLAND - East Coast - Pontoon. Pier.",
+      "text": "5731(T)/26 ENGLAND - East Coast - Pontoon. Pier.\nSource: Harwich Haven Authority\n1. The middle pontoon at Ha’Penny Pier, 51° 56´·892N., 1° 17´·121E., is temporarily unavailable and the outer pontoon is\nno longer accessible from shore.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(ETRS89 DATUM)\nCharts affected - 1491 (INT 1580) - 2693 (INT 1570) - 5607_6\n2.100\nWk50/26",
+      "coordinates": [
+        [
+          51.9482,
+          1.28535
+        ]
+      ],
+      "segments": [],
+      "center_lat": 51.9482,
+      "center_lon": 1.28535,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5778(P)/26",
+      "number": 5778,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [
+        "5348(P)/26"
+      ],
+      "title": "SCOTLAND - East Coast - Depths. Wreck.",
+      "region": "SCOTLAND",
+      "subject": "SCOTLAND - East Coast - Depths. Wreck.",
+      "text": "5778(P)/26 SCOTLAND - East Coast - Depths. Wreck.\nSource: m.v Northern Gale\n1. Recent survey information has shown that numerous depths less than charted exist between Hackley Head and\nFraserburgh. The most significant are as follows:\nDepth Position\n18·9m 57° 20´·26N., 1° 53´·74W.\n28·8m 57° 24´·16N., 1° 47´·35W.\n28·6m 57° 33´·34N., 1° 45´·91W.\n17·7m 57° 37´·48N., 1° 48´·22W.\n17·9m 57° 39´·67N., 1° 52´·07W.\n13·0m 57° 42´·06N., 2° 00´·31W.\n13·3m 57° 42´·09N., 2° 00´·17W.\n18·0m 57° 38´·87N., 1° 50´·14W.\n2. *A wreck, depth 25·3m, exists in position 57° 34´·47N., 1° 46´·43W.\n3. Mariners are advised to navigate with caution in the area.\n4. Charts will be updated when full details are available.\n5. *Former Notice 5348(P)/26 is cancelled.\n*Indicates new or revised entry\n(ETRS89 DATUM)\nCharts affected - 115 (INT 1503) - 213 - 222 - 1409 (INT 1504) - 1462 - 5617_4 - 5617_5 - 5617_6\n2.101\nWk50/26",
+      "coordinates": [
+        [
+          57.337667,
+          -1.895667
+        ],
+        [
+          57.402667,
+          -1.789167
+        ],
+        [
+          57.555667,
+          -1.765167
+        ],
+        [
+          57.624667,
+          -1.803667
+        ],
+        [
+          57.661167,
+          -1.867833
+        ],
+        [
+          57.701,
+          -2.005167
+        ],
+        [
+          57.7015,
+          -2.002833
+        ],
+        [
+          57.647833,
+          -1.835667
+        ],
+        [
+          57.5745,
+          -1.773833
+        ]
+      ],
+      "segments": [],
+      "center_lat": 57.337667,
+      "center_lon": -1.895667,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5809(T)/26",
+      "number": 5809,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "WALES - West Coast - Buoy.",
+      "region": "WALES",
+      "subject": "WALES - West Coast - Buoy.",
+      "text": "5809(T)/26 WALES - West Coast - Buoy.\nSource: Ceredigion County Council NM 06/26\n1. The north cardinal light-buoy, Q, in position 52° 13´·188N., 4° 20´·695W. is reported off station.\n2. Mariners are advised to navigate with caution in the area.\n(ETRS89 DATUM)\nCharts affected - 1484 - 1972 - 5620_4 - 5620_5\n2.102\nWk50/26",
+      "coordinates": [
+        [
+          52.2198,
+          -4.344917
+        ]
+      ],
+      "segments": [],
+      "center_lat": 52.2198,
+      "center_lon": -4.344917,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5736(T)/26",
+      "number": 5736,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "RUSSIA - White Sea Coast - Buoyage.",
+      "region": "RUSSIA",
+      "subject": "RUSSIA - White Sea Coast - Buoyage.",
+      "text": "5736(T)/26 RUSSIA - White Sea Coast - Buoyage.\nSource: Russian Notices 42/3900(T)-3901(T)/26\n1. The following light-buoys are reported missing:\nCharacteristic Designation Buoy Type Position\nQ Kedovskiy North Cardinal 66° 33´·15N., 41° 55´·23E.\nQ(6)+LFl.15s Kedovskiy South Cardinal 66° 27´·20N., 41° 44´·25E.\nLFl.6s Nes’ No 1 Safe water 66° 37´·87N., 44° 05´·68E.\nLFl.6s No 1 Safe water 66° 29´·95N., 42° 53´·08E.\n2. Mariners are advised to navigate with caution in the area.\n(PULKOVO 1942 DATUM)\nChart affected - 2271\n2.103\nWk50/26",
+      "coordinates": [
+        [
+          66.5525,
+          41.9205
+        ],
+        [
+          66.453333,
+          41.7375
+        ],
+        [
+          66.631167,
+          44.094667
+        ],
+        [
+          66.499167,
+          42.884667
+        ]
+      ],
+      "segments": [],
+      "center_lat": 66.5525,
+      "center_lon": 41.9205,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5739(P)/26",
+      "number": 5739,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "POLAND - Recommended route. Fairway. Turning circle.",
+      "region": "POLAND",
+      "subject": "POLAND - Recommended route. Fairway. Turning circle.",
+      "text": "5739(P)/26 POLAND - Recommended route. Fairway. Turning circle.\nSource: Polish Chart 48/2026\n1. Within the approaches to Police a new two-way recommended route and fairway has been established, joining the\nfollowing positions:\n53° 36´·350N., 14° 35´·313E.\n53° 35´·729N., 14° 35´·155E.\n53° 34´·913N., 14° 35´·060E.\n53° 34´·685N., 14° 35´·171E.\n53° 34´·109N., 14° 35´·335E.\n53° 33´·583N., 14° 35´·658E.\n53° 33´·533N., 14° 35´·762E.\n2. A turning area, width 800m and length 1900m, has been established, centred on position 53° 33´·382N., 14° 36´·052E.\n3. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n4. These and other changes will be included in a New Edition of Chart 2678 to be published late 2026.\n(WGS84 DATUM)\nChart affected - 2678 (INT 1298)\n2.104\nWk50/26",
+      "coordinates": [
+        [
+          53.605833,
+          14.58855
+        ],
+        [
+          53.595483,
+          14.585917
+        ],
+        [
+          53.581883,
+          14.584333
+        ],
+        [
+          53.578083,
+          14.586183
+        ],
+        [
+          53.568483,
+          14.588917
+        ],
+        [
+          53.559717,
+          14.5943
+        ],
+        [
+          53.558883,
+          14.596033
+        ],
+        [
+          53.556367,
+          14.600867
+        ]
+      ],
+      "segments": [],
+      "center_lat": 53.605833,
+      "center_lon": 14.58855,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5773(T)/26",
+      "number": 5773,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "POLAND - Works.",
+      "region": "POLAND",
+      "subject": "POLAND - Works.",
+      "text": "5773(T)/26 POLAND - Works.\nSource: Polish Notice 41/534(T)/26\n1. Construction works are taking place within Port Północny between the positions\n54° 23´·724N., 18° 42´·262E.\n54° 23´·843N., 18° 42´·093E.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nChart affected - 2637 (INT 12902)\n2.105\nWk50/26",
+      "coordinates": [
+        [
+          54.3954,
+          18.704367
+        ],
+        [
+          54.397383,
+          18.70155
+        ]
+      ],
+      "segments": [],
+      "center_lat": 54.3954,
+      "center_lon": 18.704367,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5774(T)/26",
+      "number": 5774,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "POLAND - Platform.",
+      "region": "POLAND",
+      "subject": "POLAND - Platform.",
+      "text": "5774(T)/26 POLAND - Platform.\nSource: Polish Notice 41/529(T)/26\n1. A platform has been established in position 53° 58´·26N., 14° 19´·81E.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nCharts affected - 2014 (INT 1219) - 2015 (INT 1201) - 2679\n2.106\nWk50/26",
+      "coordinates": [
+        [
+          53.971,
+          14.330167
+        ]
+      ],
+      "segments": [],
+      "center_lat": 53.971,
+      "center_lon": 14.330167,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5843(T)/26",
+      "number": 5843,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "POLAND - Works.",
+      "region": "POLAND",
+      "subject": "POLAND - Works.",
+      "text": "5843(T)/26 POLAND - Works.\nSource: Polish Notice 39/501(T)/26\n1. Geological works are taking place within an area bounded by the following positions:\n53° 59´·40N., 14° 19´·59E.\n53° 58´·79N., 14° 17´·70E.\n53° 57´·13N., 14° 18´·52E.\n53° 57´·28N., 14° 20´·17E.\n2. It is recommended that mariners refrain from all activities, including transit navigation, research, anchoring and fishing.\n3. Mariners are advised to navigate with extreme caution in the area.\n(WGS84 DATUM)\nCharts affected - 2014 (INT 1219) - 2015 (INT 1201) - 2677 (INT 1297) - 2679\n2.107\nWk50/26",
+      "coordinates": [
+        [
+          53.99,
+          14.3265
+        ],
+        [
+          53.979833,
+          14.295
+        ],
+        [
+          53.952167,
+          14.308667
+        ],
+        [
+          53.954667,
+          14.336167
+        ]
+      ],
+      "segments": [
+        [
+          [
+            53.99,
+            14.3265
+          ],
+          [
+            53.979833,
+            14.295
+          ],
+          [
+            53.952167,
+            14.308667
+          ],
+          [
+            53.954667,
+            14.336167
+          ]
+        ]
+      ],
+      "center_lat": 53.99,
+      "center_lon": 14.3265,
+      "geometry_type": "AREA",
+      "has_coordinates": true
+    },
+    {
+      "id": "5806(T)/26",
+      "number": 5806,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "NETHERLANDS - Light-beacon. Buoy.",
+      "region": "NETHERLANDS",
+      "subject": "NETHERLANDS - Light-beacon. Buoy.",
+      "text": "5806(T)/26 NETHERLANDS - Light-beacon. Buoy.\nSource: Netherlands Notice 47/281(T)/26\n1. The No.41 green light-beacon, LFl.G.8s, in position 51° 56´·01N., 4° 12´·59E., has been temporarily replaced by a green\ncan light-buoy, LFl.G.8s NW 41 in position 51° 56´·03N., 4° 12´·57E.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nChart affected - 207 (INT 1465)\n2.108\nWk50/26",
+      "coordinates": [
+        [
+          51.9335,
+          4.209833
+        ],
+        [
+          51.933833,
+          4.2095
+        ]
+      ],
+      "segments": [],
+      "center_lat": 51.9335,
+      "center_lon": 4.209833,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5807(T)/26",
+      "number": 5807,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "NETHERLANDS - Submarine pipelines. Restricted area.",
+      "region": "NETHERLANDS",
+      "subject": "NETHERLANDS - Submarine pipelines. Restricted area.",
+      "text": "5807(T)/26 NETHERLANDS - Submarine pipelines. Restricted area.\nSource: Netherlands Notice 47/277(T)/26\n1. Pipelines are stored on the seabed within an area bounded by the following positions:\n51° 59´·69N., 4° 02´·85E.\n51° 59´·94N., 4° 02´·99E.\n51° 59´·61N., 4° 04´·56E.\n51° 59´·36N., 4° 04´·42E.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nChart affected - 207 (INT 1465)\n2.109\nWk50/26",
+      "coordinates": [
+        [
+          51.994833,
+          4.0475
+        ],
+        [
+          51.999,
+          4.049833
+        ],
+        [
+          51.9935,
+          4.076
+        ],
+        [
+          51.989333,
+          4.073667
+        ]
+      ],
+      "segments": [
+        [
+          [
+            51.994833,
+            4.0475
+          ],
+          [
+            51.999,
+            4.049833
+          ],
+          [
+            51.9935,
+            4.076
+          ],
+          [
+            51.989333,
+            4.073667
+          ]
+        ]
+      ],
+      "center_lat": 51.994833,
+      "center_lon": 4.0475,
+      "geometry_type": "AREA",
+      "has_coordinates": true
+    },
+    {
+      "id": "5808(T)/26",
+      "number": 5808,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "NETHERLANDS - Restricted area. Buoyage.",
+      "region": "NETHERLANDS",
+      "subject": "NETHERLANDS - Restricted area. Buoyage.",
+      "text": "5808(T)/26 NETHERLANDS - Restricted area. Buoyage.\nSource: Netherlands Notice 47/275(T)/26\n1. A restricted area, marked by special purpose yellow buoys, has been established joining the following positions:\n52° 23´·62N., 4° 53´·81E.\n52° 23´·62N., 4° 53´·79E.\n52° 23´·67N., 4° 53´·78E.\n52° 23´·67N., 4° 53´·81E.\n52° 23´·67N., 4° 53´·85E.\n52° 23´·65N., 4° 53´·85E.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nChart affected - 124 (INT 1471)\n2.110\nWk50/26",
+      "coordinates": [
+        [
+          52.393667,
+          4.896833
+        ],
+        [
+          52.393667,
+          4.8965
+        ],
+        [
+          52.3945,
+          4.896333
+        ],
+        [
+          52.3945,
+          4.896833
+        ],
+        [
+          52.3945,
+          4.8975
+        ],
+        [
+          52.394167,
+          4.8975
+        ]
+      ],
+      "segments": [
+        [
+          [
+            52.393667,
+            4.896833
+          ],
+          [
+            52.393667,
+            4.8965
+          ],
+          [
+            52.3945,
+            4.896333
+          ],
+          [
+            52.3945,
+            4.896833
+          ],
+          [
+            52.3945,
+            4.8975
+          ],
+          [
+            52.394167,
+            4.8975
+          ]
+        ]
+      ],
+      "center_lat": 52.393667,
+      "center_lon": 4.896833,
+      "geometry_type": "AREA",
+      "has_coordinates": true
+    },
+    {
+      "id": "5845(T)/26",
+      "number": 5845,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [
+        "4493(T)/26"
+      ],
+      "title": "NORTH SEA - United Kingdom Sector - Buoyage.",
+      "region": "NORTH SEA",
+      "subject": "NORTH SEA - United Kingdom Sector - Buoyage.",
+      "text": "5845(T)/26 NORTH SEA - United Kingdom Sector - Buoyage.\nSource: Harbour Energy, SSE Renewables Limited\n1. The Special light-buoy, Fl.Y.5s, in position 54° 27´·85N., 2° 21´·56E. is reported off station.\n2. *The following light-buoys are reported to be temporarily unlit:\nBuoy type Designation Light characteristicPosition\nYellow special SP6 Fl.Y.5s 54° 50´·61N., 2° 04´·73E.\nNorth Cardinal N2 VQ 55° 06´·29N., 1° 40´·49E.\n3. Mariners are advised to navigate with caution in the area.\n4. *Former Notice 4493(T)/26 is cancelled.\n*Indicates new or revised entry\n(WGS84 DATUM)\nCharts affected - 266 - 268\n2.111\nWk50/26",
+      "coordinates": [
+        [
+          54.464167,
+          2.359333
+        ],
+        [
+          54.8435,
+          2.078833
+        ],
+        [
+          55.104833,
+          1.674833
+        ]
+      ],
+      "segments": [],
+      "center_lat": 54.464167,
+      "center_lon": 2.359333,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5734(T)/26",
+      "number": 5734,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "UKRAINE - Marine farm.",
+      "region": "UKRAINE",
+      "subject": "UKRAINE - Marine farm.",
+      "text": "5734(T)/26 UKRAINE - Marine farm.\nSource: UKHO\n1. A marine farm has been established centred on position 44° 56´·3N., 35° 22´·3E.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nChart affected - 2233\n2.112\nWk50/26",
+      "coordinates": [
+        [
+          44.938333,
+          35.371667
+        ]
+      ],
+      "segments": [],
+      "center_lat": 44.938333,
+      "center_lon": 35.371667,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5735(T)/26",
+      "number": 5735,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "TUNISIA - Buoy.",
+      "region": "TUNISIA",
+      "subject": "TUNISIA - Buoy.",
+      "text": "5735(T)/26 TUNISIA - Buoy.\nSource: Tunisian Notice 20/262(T)/26\n1. The safe water light-buoy, Iso.4s Sousse 0, in position 35° 49´·47N., 10° 40´·31E., has been temporarily extinguished.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nChart affected - 1162\n2.113\nWk50/26",
+      "coordinates": [
+        [
+          35.8245,
+          10.671833
+        ]
+      ],
+      "segments": [],
+      "center_lat": 35.8245,
+      "center_lon": 10.671833,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5784(T)/26",
+      "number": 5784,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "UKRAINE - Buoy.",
+      "region": "UKRAINE",
+      "subject": "UKRAINE - Buoy.",
+      "text": "5784(T)/26 UKRAINE - Buoy.\nSource: Ukrainian Notice 38/507(T)/26\n1. The starboard-hand lateral buoy, No 129, in position 46° 55´·42N., 32° 01´·40E. is reported missing.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nChart affected - 2203\n2.114\nWk50/26",
+      "coordinates": [
+        [
+          46.923667,
+          32.023333
+        ]
+      ],
+      "segments": [],
+      "center_lat": 46.923667,
+      "center_lon": 32.023333,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5817(T)/26",
+      "number": 5817,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "SPAIN - Mediterranean Sea Coast - Restricted area.",
+      "region": "SPAIN",
+      "subject": "SPAIN - Mediterranean Sea Coast - Restricted area.",
+      "text": "5817(T)/26 SPAIN - Mediterranean Sea Coast - Restricted area.\nSource: Spanish Notice 44/285(T)/26\n1. An entry prohibited area has been established, radius 800m (0·5M), centred on: 37° 32´·2N., 1° 18´·3W.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nChart affected - 774\n2.115\nWk50/26",
+      "coordinates": [
+        [
+          37.536667,
+          -1.305
+        ]
+      ],
+      "segments": [],
+      "center_lat": 37.536667,
+      "center_lon": -1.305,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5724(T)/26",
+      "number": 5724,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [
+        "1919(T)/26"
+      ],
+      "title": "KUWAIT - Wrecks.",
+      "region": "KUWAIT",
+      "subject": "KUWAIT - Wrecks.",
+      "text": "5724(T)/26 KUWAIT - Wrecks.\nSource: MENAS NAVTEX 91/26 and 238/26\n1. *Dangerous wrecks have been reported sunk in positions:\n29° 27´·02N., 47° 49´·68E.\n*29° 22´·54N., 48° 01´·27E.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n3. *Former Notice 1919(T)/26 is cancelled.\n*Indicates new or revised entry\n(WGS84 DATUM)\nChart affected - 1214\n2.116\nWk50/26",
+      "coordinates": [
+        [
+          29.450333,
+          47.828
+        ],
+        [
+          29.375667,
+          48.021167
+        ]
+      ],
+      "segments": [],
+      "center_lat": 29.450333,
+      "center_lon": 47.828,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5848(P)/26",
+      "number": 5848,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [
+        "5105(P)/16"
+      ],
+      "title": "SAUDI ARABIA - Red Sea Coast - Leading lights. Buoyage. Alongside depth. Dredged areas. Depths.",
+      "region": "SAUDI ARABIA",
+      "subject": "SAUDI ARABIA - Red Sea Coast - Leading lights. Buoyage. Alongside depth. Dredged areas. Depths.",
+      "text": "5848(P)/26 SAUDI ARABIA - Red Sea Coast - Leading lights. Buoyage. Alongside depth. Dredged areas. Depths.\nWrecks. Obstructions. Submarine pipeline.\nSource: ENCs S15R1117, S14R0151 and S14R0152\n1. *Extensive changes to leading lights, buoyage, dredged areas, depths, wrecks, obstructions and a submarine pipeline exist\nwithin the Port of Jīzān and its approaches.\n2. *The leading lights have been amended as follows:\nLeading Light Characteristic Position\nFront Q.R 16° 52´·95N., 42° 32´·25E.\nRear Oc.R.4s 16° 52´·94N., 42° 32´·38E.\nThe bearing of the associated leading line has been amended to 97·5°.\n3. *Changes have been made to the light-buoys marking the access channel and within the port. The following light-buoys\nhave been established:\nCharacteristic Designation Buoy Type Position\nIso.8s N13 Safe Water 16° 53´·75N., 42° 26´·13E.\nFl(2)G.8s RSG-81 Starboard Lateral 16° 53´·33N., 42° 28´·27E.\nFl(2)R.8s RSG-82 Port Lateral 16° 53´·55N., 42° 28´·27E.\nQ.G RSG-83 Starboard Lateral 16° 53´·08N., 42° 30´·10E.\nQ.R RSG-84 Port Lateral 16° 53´·25N., 42° 30´·13E.\nFl(2)G.8s RSG-85 Starboard Lateral 16° 53´·03N., 42° 31´·00E.\nFl(2)R.8s RSG-86 Port Lateral 16° 53´·22N., 42° 31´·17E.\nVQ RSG-58 Special Purpose 16° 53´·06N., 42° 31´·85E.\nVQ.G RSG-59 Starboard Lateral 16° 52´·89N., 42° 31´·84E.\nFl(2)G.8s RSG-76 Starboard Lateral 16° 52´·92N., 42° 32´·01E.\n4. *The following light-buoys have been established:\nCharacteristic Designation Buoy Type Position\nLFl.10s RSG-148 Safe Water 16° 50´·76N., 42° 22´·66E.\nLFl.10s RSG-102 Safe Water 16° 51´·50N., 42° 25´·40E.\nFl.2s ODAS 16° 52´·87N., 42° 31´·29E.\n5. *The alongside dredged depth in position 16° 53´·12N., 42° 32´·20E. has been amended to 4·0m.\n6. *The limit of the 13·5m dredged area has been amended to the following positions:\n16° 53´·14N., 42° 31´·08E.\n16° 53´·06N., 42° 31´·06E.\n16° 52´·97N., 42° 31´·73E.\n16° 52´·93N., 42° 31´·85E.\n16° 53´·04N., 42° 31´·84E.\n7. Numerous depths less than charted exist, the most significant are as follows:\nDepth Position\n17·0m 16° 52´·19N., 42° 23´·96E.\n*5·4m 16° 51´·71N., 42° 24´·66E.\n*8·0m 16° 51´·58N., 42° 25´·31E.\n16·2m 16° 50´·37N., 42° 27´·84E.\n14·6m 16° 49´·74N., 42° 30´·13E.\n10·1m 16° 50´·75N., 42° 31´·73E.\n8. Wrecks exist in the following positions:\nDescription Position\nKnown depth 12·7m 16° 43´·63N., 42° 31´·94E.\nKnown depth 19·1m 16° 43´·12N., 42° 32´·30E.\n9. *Obstructions exist in the following positions:\nDepth Position\n9·8m 16° 51´·35N., 42° 24´·76E.\n9·2m 16° 51´·05N., 42° 24´·87E.\n2.117\nWk50/26\n5848(P)/26 SAUDI ARABIA - Red Sea Coast - Leading lights. Buoyage. Alongside depth. Dredged areas. Depths.\nWrecks. Obstructions. Submarine pipeline. (continued)\n10.A submarine pipeline has been laid joining the following positions:\n16° 52´·33N., 42° 33´·51E. (shore)\n16° 49´·95N., 42° 29´·60E. (SPM)\n11. Mariners are advised to navigate with extreme caution in the area and consult the local authorities for the latest\ninformation.\n12.*These and other changes will be included in a New Edition of Chart 16 to be published early 2027.\n13.*Chart 15 will be updated by Notice to Mariners.\n14.*Former Notice 5105(P)/16 is cancelled.\n*Indicates a new or revised entry.\n(WGS84 DATUM)\nChart affected - 16 (INT 7155)\n2.118\nWk50/26",
+      "coordinates": [
+        [
+          16.8825,
+          42.5375
+        ],
+        [
+          16.882333,
+          42.539667
+        ],
+        [
+          16.895833,
+          42.4355
+        ],
+        [
+          16.888833,
+          42.471167
+        ],
+        [
+          16.8925,
+          42.471167
+        ],
+        [
+          16.884667,
+          42.501667
+        ],
+        [
+          16.8875,
+          42.502167
+        ],
+        [
+          16.883833,
+          42.516667
+        ],
+        [
+          16.887,
+          42.5195
+        ],
+        [
+          16.884333,
+          42.530833
+        ],
+        [
+          16.8815,
+          42.530667
+        ],
+        [
+          16.882,
+          42.5335
+        ],
+        [
+          16.846,
+          42.377667
+        ],
+        [
+          16.858333,
+          42.423333
+        ],
+        [
+          16.881167,
+          42.5215
+        ],
+        [
+          16.885333,
+          42.536667
+        ],
+        [
+          16.885667,
+          42.518
+        ],
+        [
+          16.884333,
+          42.517667
+        ],
+        [
+          16.882833,
+          42.528833
+        ],
+        [
+          16.882167,
+          42.530833
+        ],
+        [
+          16.884,
+          42.530667
+        ],
+        [
+          16.869833,
+          42.399333
+        ],
+        [
+          16.861833,
+          42.411
+        ],
+        [
+          16.859667,
+          42.421833
+        ],
+        [
+          16.8395,
+          42.464
+        ],
+        [
+          16.829,
+          42.502167
+        ],
+        [
+          16.845833,
+          42.528833
+        ],
+        [
+          16.727167,
+          42.532333
+        ],
+        [
+          16.718667,
+          42.538333
+        ],
+        [
+          16.855833,
+          42.412667
+        ],
+        [
+          16.850833,
+          42.4145
+        ],
+        [
+          16.872167,
+          42.5585
+        ],
+        [
+          16.8325,
+          42.493333
+        ]
+      ],
+      "segments": [],
+      "center_lat": 16.8825,
+      "center_lon": 42.5375,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5834(T)/26",
+      "number": 5834,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "BANGLADESH - Wreck. Buoy.",
+      "region": "BANGLADESH",
+      "subject": "BANGLADESH - Wreck. Buoy.",
+      "text": "5834(T)/26 BANGLADESH - Wreck. Buoy.\nSource: BNHOC Notice 36(T)/26\n1. A dangerous wreck, marked by a black conical buoy, LFl.6s, exists in position 22° 13´·61N., 91° 46´·01E.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nCharts affected - 90 - 102 (INT 7427) - BD 7510 (INT 7428)\n2.119\nWk50/26",
+      "coordinates": [
+        [
+          22.226833,
+          91.766833
+        ]
+      ],
+      "segments": [],
+      "center_lat": 22.226833,
+      "center_lon": 91.766833,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5850(T)/26",
+      "number": 5850,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [
+        "4901(T)/24"
+      ],
+      "title": "TAIWAN - Buoyage. Wreck.",
+      "region": "TAIWAN",
+      "subject": "TAIWAN - Buoyage. Wreck.",
+      "text": "5850(T)/26 TAIWAN - Buoyage. Wreck.\nSource: Taiwanese Notice 184(T)/26 and UKHO\n1. A stranded wreck exists in approximate position 23° 02´·66N., 120° 02´·23E. and is marked by 2 isolated danger buoys.\n2. Mariners are advised to navigate with caution in the area.\n3. Former Notice 4901(T)/24 is cancelled.\n(WGS84 DATUM)\nChart affected - 2409\n2.120\nWk50/26",
+      "coordinates": [
+        [
+          23.044333,
+          120.037167
+        ]
+      ],
+      "segments": [],
+      "center_lat": 23.044333,
+      "center_lon": 120.037167,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5826(T)/26",
+      "number": 5826,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "KOREA - West Coast - Automatic Identification Systems. Buoyage.",
+      "region": "KOREA",
+      "subject": "KOREA - West Coast - Automatic Identification Systems. Buoyage.",
+      "text": "5826(T)/26 KOREA - West Coast - Automatic Identification Systems. Buoyage.\nSource: Korean Notice 45/713(T)/26\n1. Special purpose light-buoys, Fl(5)Y.20s, have been established in the following positions:\nDesignation Buoy Type Position\nNo A Yellow Pillar 34° 53´·32N., 125° 47´·22E.\nNo B Yellow Pillar 34° 53´·16N., 125° 47´·20E.\n2. Automatic Identification Systems (AIS) have been established in the above positions.\n3. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nCharts affected - 913 (INT 5254) - 3365 (INT 5252) - 3928\n2.121\nWk50/26",
+      "coordinates": [
+        [
+          34.888667,
+          125.787
+        ],
+        [
+          34.886,
+          125.786667
+        ]
+      ],
+      "segments": [],
+      "center_lat": 34.888667,
+      "center_lon": 125.787,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5827(T)/26",
+      "number": 5827,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "KOREA - West Coast - Buoy.",
+      "region": "KOREA",
+      "subject": "KOREA - West Coast - Buoy.",
+      "text": "5827(T)/26 KOREA - West Coast - Buoy.\nSource: Korean Notice 45/714(T)/26\n1. The ODAS light-buoy, Fl(5)Y.20s , in position 34° 55´·15N., 125° 52´·08E. has been temporarily extinguished.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nCharts affected - 913 (INT 5254) - 3365 (INT 5252) - 3928\n2.122\nWk50/26",
+      "coordinates": [
+        [
+          34.919167,
+          125.868
+        ]
+      ],
+      "segments": [],
+      "center_lat": 34.919167,
+      "center_lon": 125.868,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5756(P)/26",
+      "number": 5756,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "INDONESIA - Kalimantan - Drying height. Depths.",
+      "region": "INDONESIA",
+      "subject": "INDONESIA - Kalimantan - Drying height. Depths.",
+      "text": "5756(P)/26 INDONESIA - Kalimantan - Drying height. Depths.\nSource: ENC ID400129\n1. Depths less than charted and drying heights exist in Selat Laut. The most significant are as follows:\n2.\nDrying Height Position\n0·6m 3° 20´·39S., 116° 05´·51E.\nDepth Position\n0·6m 3° 20´·75S., 116° 05´·08E.\n3·6m 3° 21´·30S., 116° 04´·97E.\n3·6m 3° 23´·30S., 116° 04´·41E.\n0·9m 3° 23´·64S., 116° 03´·40E.\n3·3m 3° 23´·86S., 116° 04´·30E.\n4·4m 3° 24´·26S., 116° 03´·81E.\n4·9m 3° 24´·35S., 116° 03´·51E.\n3·5m 3° 25´·06S., 116° 01´·32E.\n2·9m 3° 25´·31S., 116° 00´·96E.\n4·9m 3° 25´·63S., 116° 02´·71E.\n4·2m 3° 25´·70S., 116° 03´·81E.\n4m 3° 25´·91S., 116° 02´·88E.\n3m 3° 25´·94S., 116° 02´·58E.\n3·5m 3° 26´·38S., 116° 02´·93E.\n9·1m 3° 27´·00S., 116° 00´·83E.\n6·9m 3° 27´·81S., 116° 01´·85E.\n2·9m 3° 27´·89S., 116° 02´·02E.\n3·8m 3° 28´·16S., 116° 01´·89E.\n7·6m 3° 29´·30S., 116° 01´·49E.\n4·8m 3° 30´·30S., 116° 01´·24E.\n3. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n4. These changes will be included in a New Edition of Chart 3015 to be published early 2027.\n(WGS84 DATUM)\nChart affected - 3015\n2.123\nWk50/26",
+      "coordinates": [
+        [
+          -3.339833,
+          116.091833
+        ],
+        [
+          -3.345833,
+          116.084667
+        ],
+        [
+          -3.355,
+          116.082833
+        ],
+        [
+          -3.388333,
+          116.0735
+        ],
+        [
+          -3.394,
+          116.056667
+        ],
+        [
+          -3.397667,
+          116.071667
+        ],
+        [
+          -3.404333,
+          116.0635
+        ],
+        [
+          -3.405833,
+          116.0585
+        ],
+        [
+          -3.417667,
+          116.022
+        ],
+        [
+          -3.421833,
+          116.016
+        ],
+        [
+          -3.427167,
+          116.045167
+        ],
+        [
+          -3.428333,
+          116.0635
+        ],
+        [
+          -3.431833,
+          116.048
+        ],
+        [
+          -3.432333,
+          116.043
+        ],
+        [
+          -3.439667,
+          116.048833
+        ],
+        [
+          -3.45,
+          116.013833
+        ],
+        [
+          -3.4635,
+          116.030833
+        ],
+        [
+          -3.464833,
+          116.033667
+        ],
+        [
+          -3.469333,
+          116.0315
+        ],
+        [
+          -3.488333,
+          116.024833
+        ],
+        [
+          -3.505,
+          116.020667
+        ]
+      ],
+      "segments": [],
+      "center_lat": -3.339833,
+      "center_lon": 116.091833,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5771(P)/26",
+      "number": 5771,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "INDONESIA - Kalimantan - Bridge. Works.",
+      "region": "INDONESIA",
+      "subject": "INDONESIA - Kalimantan - Bridge. Works.",
+      "text": "5771(P)/26 INDONESIA - Kalimantan - Bridge. Works.\nSource: ENC ID400129\n1. Bridge construction works are taking place in the vicinity of position: 3° 28´·27S., 116° 01´·59E.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nChart affected - 3015\n2.124\nWk50/26",
+      "coordinates": [
+        [
+          -3.471167,
+          116.0265
+        ]
+      ],
+      "segments": [],
+      "center_lat": -3.471167,
+      "center_lon": 116.0265,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5752(T)/26",
+      "number": 5752,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "AUSTRALIA - Victoria - Works.",
+      "region": "AUSTRALIA",
+      "subject": "AUSTRALIA - Victoria - Works.",
+      "text": "5752(T)/26 AUSTRALIA - Victoria - Works.\nSource: Australian Notice 23/999(T)/26\n1. Vessel SEA1-Aquamarine will begin inspection, maintenance and repair works in the vicinity of positions\n38° 00´·3S., 148° 26´·7E. and 38° 01´·6S., 148° 27´·0E.\n2. Mariners are advised to navigate with caution in the area. 500m clearance requested.\n(WGS84 DATUM)\nChart affected - Aus 357\n2.125\nWk50/26",
+      "coordinates": [
+        [
+          -38.005,
+          148.445
+        ],
+        [
+          -38.026667,
+          148.45
+        ]
+      ],
+      "segments": [],
+      "center_lat": -38.005,
+      "center_lon": 148.445,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5753(T)/26",
+      "number": 5753,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "AUSTRALIA - Victoria - Works.",
+      "region": "AUSTRALIA",
+      "subject": "AUSTRALIA - Victoria - Works.",
+      "text": "5753(T)/26 AUSTRALIA - Victoria - Works.\nSource: Australian Notice 23/1001(T)/26\n1. Vessel Fortitude and support vessels are conducting decommissioning activities in an area bounded by the following\npositions:\n38° 15´·3S., 148° 32´·1E.\n38° 18´·9S., 148° 35´·1E.\n38° 31´·9S., 148° 26´·1E.\n38° 40´·9S., 148° 13´·3E.\n38° 42´·3S., 148° 08´·3E.\n38° 35´·0S., 147° 43´·9E.\n38° 20´·6S., 147° 27´·9E.\n38° 05´·4S., 147° 42´·3E.\n38° 13´·5S., 148° 02´·7E.\n38° 15´·5S., 148° 17´·2E.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nChart affected - Aus 357\n2.126\nWk50/26",
+      "coordinates": [
+        [
+          -38.255,
+          148.535
+        ],
+        [
+          -38.315,
+          148.585
+        ],
+        [
+          -38.531667,
+          148.435
+        ],
+        [
+          -38.681667,
+          148.221667
+        ],
+        [
+          -38.705,
+          148.138333
+        ],
+        [
+          -38.583333,
+          147.731667
+        ],
+        [
+          -38.343333,
+          147.465
+        ],
+        [
+          -38.09,
+          147.705
+        ],
+        [
+          -38.225,
+          148.045
+        ],
+        [
+          -38.258333,
+          148.286667
+        ]
+      ],
+      "segments": [
+        [
+          [
+            -38.255,
+            148.535
+          ],
+          [
+            -38.315,
+            148.585
+          ],
+          [
+            -38.531667,
+            148.435
+          ],
+          [
+            -38.681667,
+            148.221667
+          ],
+          [
+            -38.705,
+            148.138333
+          ],
+          [
+            -38.583333,
+            147.731667
+          ],
+          [
+            -38.343333,
+            147.465
+          ],
+          [
+            -38.09,
+            147.705
+          ],
+          [
+            -38.225,
+            148.045
+          ],
+          [
+            -38.258333,
+            148.286667
+          ]
+        ]
+      ],
+      "center_lat": -38.255,
+      "center_lon": 148.535,
+      "geometry_type": "AREA",
+      "has_coordinates": true
+    },
+    {
+      "id": "5755(T)/26",
+      "number": 5755,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "AUSTRALIA - Victoria - Works.",
+      "region": "AUSTRALIA",
+      "subject": "AUSTRALIA - Victoria - Works.",
+      "text": "5755(T)/26 AUSTRALIA - Victoria - Works.\nSource: Australian Notice 23/1000(T)/26\n1. On or about 23 November 2026, vessel Bass Trek, with a towed array, will begin geophysical survey operations in the\nvicinity of position 38° 09´·1S., 148° 33´·2E.\n2. Mariners are advised to navigate with caution in the area. 500m clearance requested.\n(WGS84 DATUM)\nChart affected - Aus 357\n2.127\nWk50/26",
+      "coordinates": [
+        [
+          -38.151667,
+          148.553333
+        ]
+      ],
+      "segments": [],
+      "center_lat": -38.151667,
+      "center_lon": 148.553333,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5793(P)/26",
+      "number": 5793,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "AUSTRALIA - Queensland - Depth.",
+      "region": "AUSTRALIA",
+      "subject": "AUSTRALIA - Queensland - Depth.",
+      "text": "5793(P)/26 AUSTRALIA - Queensland - Depth.\nSource: Australian Chart Aus 826\n1. A depth, 17·3m, exists in position 19° 26´·15S., 147° 53´·00E.\n2. Mariners are advised to navigate with caution in the area.\n3. These and other changes will be included in a New Edition of Chart Aus 826 to be published late 2026.\n(WGS84 DATUM)\nChart affected - Aus 826\n2.128\nWk50/26",
+      "coordinates": [
+        [
+          -19.435833,
+          147.883333
+        ]
+      ],
+      "segments": [],
+      "center_lat": -19.435833,
+      "center_lon": 147.883333,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5798(P)/26",
+      "number": 5798,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "AUSTRALIA - Queensland - Depth.",
+      "region": "AUSTRALIA",
+      "subject": "AUSTRALIA - Queensland - Depth.",
+      "text": "5798(P)/26 AUSTRALIA - Queensland - Depth.\nSource: Australian Chart Aus 825\n1. Depths less than charted exist surrounding Tideway Reef. The most significant is as follows:\nDepth Position\n4·7m 19° 59´·89S., 149° 43´·50E.\n2. Mariners are advised to navigate with caution in the area.\n3. These and other changes will be included in a New Edition of Chart Aus 825 to be published late 2026.\n(WGS84 DATUM)\nChart affected - Aus 825\n2.129\nWk50/26",
+      "coordinates": [
+        [
+          -19.998167,
+          149.725
+        ]
+      ],
+      "segments": [],
+      "center_lat": -19.998167,
+      "center_lon": 149.725,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5740(P)/26",
+      "number": 5740,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "NEW ZEALAND - North Island - Buoyage.",
+      "region": "NEW ZEALAND",
+      "subject": "NEW ZEALAND - North Island - Buoyage.",
+      "text": "5740(P)/26 NEW ZEALAND - North Island - Buoyage.\nSource: New Zealand Notice 23/82/26\n1. The following light-buoys have been established:\nCharacteristic Designation Buoy Type Position\nQ.G P7 Green Starboard Lateral 35° 47´·27S., 174° 21´·59E.\nQ.R P10 Red Port Lateral 35° 47´·84S., 174° 21´·06E.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nChart affected - NZ 5215\n2.130\nWk50/26",
+      "coordinates": [
+        [
+          -35.787833,
+          174.359833
+        ],
+        [
+          -35.797333,
+          174.351
+        ]
+      ],
+      "segments": [],
+      "center_lat": -35.787833,
+      "center_lon": 174.359833,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5783(P)/26",
+      "number": 5783,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "ECUADOR - Dredged depth.",
+      "region": "ECUADOR",
+      "subject": "ECUADOR - Dredged depth.",
+      "text": "5783(P)/26 ECUADOR - Dredged depth.\nSource: Ecuadorian Daily Notice 25/09/26\n1. Maintenance dredging to a minimum depth of 11·5m has taken place within the commercial port of Esmeraldas\n0° 59´·567N., 79° 38´·709W.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n3. Chart 2799 will be updated when full details are available.\n(WGS84 DATUM)\nChart affected - 2799\n2.131\nWk50/26",
+      "coordinates": [
+        [
+          0.992783,
+          -79.64515
+        ]
+      ],
+      "segments": [],
+      "center_lat": 0.992783,
+      "center_lon": -79.64515,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5785(T)/26",
+      "number": 5785,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "PERU - Buoy. Virtual aid to navigation.",
+      "region": "PERU",
+      "subject": "PERU - Buoy. Virtual aid to navigation.",
+      "text": "5785(T)/26 PERU - Buoy. Virtual aid to navigation.\nSource: NAVAREA XVI 088/26\n1. An isolated danger buoy, Fl(2)5s, has been temporarily removed, until further notice, in position\n12° 00´·71S., 77° 10´·83W.\n2. A virtual aid to navigation (V-AIS), two spheres topmark, MMSI997606165 has been established in position\n12° 00´·62S., 77° 10´·87W.\n3. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nChart affected - 1853\n2.132\nWk50/26",
+      "coordinates": [
+        [
+          -12.011833,
+          -77.1805
+        ],
+        [
+          -12.010333,
+          -77.181167
+        ]
+      ],
+      "segments": [],
+      "center_lat": -12.011833,
+      "center_lon": -77.1805,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5730(T)/26",
+      "number": 5730,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "HONDURAS - Light.",
+      "region": "HONDURAS",
+      "subject": "HONDURAS - Light.",
+      "text": "5730(T)/26 HONDURAS - Light.\nSource: NAVAREA IV Warning 1017/26\n1. The Punta Sal light, Fl(4)30s84m15M, in position 15° 55´·52N., 87° 36´·21W. has been reported extinguished.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nCharts affected - 513 - 662 (INT 4132) - 1220 - 4400 (INT 400) - 4401 (INT 401)\n2.133\nWk50/26",
+      "coordinates": [
+        [
+          15.925333,
+          -87.6035
+        ]
+      ],
+      "segments": [],
+      "center_lat": 15.925333,
+      "center_lon": -87.6035,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5779(T)/26",
+      "number": 5779,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [
+        "3062(T)/26"
+      ],
+      "title": "WEST INDIES - Cayman Islands - Buoyage.",
+      "region": "WEST INDIES",
+      "subject": "WEST INDIES - Cayman Islands - Buoyage.",
+      "text": "5779(T)/26 WEST INDIES - Cayman Islands - Buoyage.\nSource: Chief Surveyor, Cayman Islands Government\n1. The following yellow light-buoys Fl.2M have been established:\n*19° 19´·6N., 81° 39´·8W.\n*19° 20´·87N., 81° 28´·48W.\n*19° 14´·64N., 81° 25´·34W.\n*19° 24´·03N., 81° 12´·48W.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n3. *Former Notice 3062(T)/26 is cancelled.\n*Indicates new or revised entry\n(WGS84 DATUM)\nC harts affected - 462 - 2846\n2.134\nWk50/26",
+      "coordinates": [
+        [
+          19.326667,
+          -81.663333
+        ],
+        [
+          19.347833,
+          -81.474667
+        ],
+        [
+          19.244,
+          -81.422333
+        ],
+        [
+          19.4005,
+          -81.208
+        ]
+      ],
+      "segments": [],
+      "center_lat": 19.326667,
+      "center_lon": -81.663333,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5860(T)/26",
+      "number": 5860,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "CHANNEL ISLANDS - Jersey - Beacon.",
+      "region": "CHANNEL ISLANDS",
+      "subject": "CHANNEL ISLANDS - Jersey - Beacon.",
+      "text": "5860(T)/26 CHANNEL ISLANDS - Jersey - Beacon.\nSource: Ports of Jersey, Notice 22/2026\n1. The unlit South Cardinal beacon Petite Anquette is reported as damaged in position 49° 08´·47N., 1° 56´·29W.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nCharts affected - 1138 - 2669 - 3655 - 5604_13 - 5604_16 - 5604_4 - 5604_5\n2.101\nWk51/26",
+      "coordinates": [
+        [
+          49.141167,
+          -1.938167
+        ]
+      ],
+      "segments": [],
+      "center_lat": 49.141167,
+      "center_lon": -1.938167,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5944(T)/26",
+      "number": 5944,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "SCOTLAND - West Coast - Buoy.",
+      "region": "SCOTLAND",
+      "subject": "SCOTLAND - West Coast - Buoy.",
+      "text": "5944(T)/26 SCOTLAND - West Coast - Buoy.\nSource: Caledonian Maritime Assets Ltd\n1. The Isolated danger buoy, Fl(2)6s, in position 55° 37´·605N., 6° 11´·967W. is reported as off station.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(ETRS89 DATUM)\nCharts affected - 2476 - 5611_27\n2.102\nWk51/26",
+      "coordinates": [
+        [
+          55.62675,
+          -6.19945
+        ]
+      ],
+      "segments": [],
+      "center_lat": 55.62675,
+      "center_lon": -6.19945,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5946(P)/26",
+      "number": 5946,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "ENGLAND - East Coast - Depths.",
+      "region": "ENGLAND",
+      "subject": "ENGLAND - East Coast - Depths.",
+      "text": "5946(P)/26 ENGLAND - East Coast - Depths.\nSource: mv Northern Wind, mv Northern Gale\n1. Recent survey information has shown that numerous depths less than charted exist near Long Head Sand. The most\nsignificant are as follows:\nDepth Position\n9·4m 51° 46´·93N., 1° 38´·30E.\n1·3m 51° 46´·16N., 1° 35´·83E.\n1·7m 51° 45´·24N., 1° 37´·29E.\n9·1m 51° 44´·96N., 1° 37´·75E.\n9·4m 51° 44´·78N., 1° 37´·31E.\n1·1m 51° 44´·61N., 1° 34´·47E.\n9·3m 51° 44´·46N., 1° 37´·08E.\n3m 51° 44´·43N., 1° 34´·48E.\n13·7m 51° 44´·34N., 1° 36´·58E.\n0·4m 51° 43´·76N., 1° 31´·82E.\n2. Mariners are advised to navigate with caution in the area.\n3. Charts will be updated when full details are available.\n(ETRS89 DATUM)\nCharts affected - 1183 (INT 1561) - 1610 (INT 1511) - 1975 - 2692 - 5607_2\n2.103\nWk51/26",
+      "coordinates": [
+        [
+          51.782167,
+          1.638333
+        ],
+        [
+          51.769333,
+          1.597167
+        ],
+        [
+          51.754,
+          1.6215
+        ],
+        [
+          51.749333,
+          1.629167
+        ],
+        [
+          51.746333,
+          1.621833
+        ],
+        [
+          51.7435,
+          1.5745
+        ],
+        [
+          51.741,
+          1.618
+        ],
+        [
+          51.7405,
+          1.574667
+        ],
+        [
+          51.739,
+          1.609667
+        ],
+        [
+          51.729333,
+          1.530333
+        ]
+      ],
+      "segments": [],
+      "center_lat": 51.782167,
+      "center_lon": 1.638333,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5954(P)/26",
+      "number": 5954,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [
+        "5149(P)/26"
+      ],
+      "title": "SCOTLAND - West Coast - Depths.",
+      "region": "SCOTLAND",
+      "subject": "SCOTLAND - West Coast - Depths.",
+      "text": "5954(P)/26 SCOTLAND - West Coast - Depths.\nSource: mv Northern Gale.\n1. Recent survey information has shown that numerous depths less than charted, exist along the East coast of the North Uist\nisland, between the Hermetray and Wiay Islands. The most significant are as follows:\nDepth Position\n39m 57° 36´·931N., 7° 04´·478W.\n47m 57° 36´·881N., 7° 03´·542W.\n*6·2m 57° 35´·855N., 7° 07´·317W.\n*3·3m 57° 35´·852N., 7° 06´·685W.\n28·2m 57° 29´·95N., 7° 08´·30W.\n26·4m 57° 33´·532N., 7° 07´·464W.\n23·2m 57° 33´·325N., 7° 07´·632W.\n26m 57° 32´·685N., 7° 07´·657W.\n22·4m 57° 32´·591N., 7° 07´·902W.\n28·9m 57° 32´·17N., 7° 07´·63W.\n16·4m 57° 31´·56N., 7° 08´·05W.\n27·9m 57° 31´·45N., 7° 07´·89W.\n13·2m 57° 31´·42N., 7° 08´·28W.\n26·9m 57° 31´·12N., 7° 08´·31W.\n35m 57° 30´·84N., 7° 08´·22W.\n28·3m 57° 29´·95N., 7° 08´·30W.\n2. and\nDepth Position\n39m 57° 29´·63N., 7° 08´·82W.\n*13·2m 57° 29´·44N., 7° 09´·14W.\n25·9m 57° 29´·44N., 7° 09´·03W.\n*26·5m 57° 29´·11N., 7° 09´·18W.\n37m 57° 28´·73N., 7° 08´·63W.\n*12·5m 57° 28´·30N., 7° 09´·64W.\n*24·5m 57° 28´·18N., 7° 09´·60W.\n26·2m 57° 28´·29N., 7° 08´·95W.\n*14·3m 57° 28´·10N., 7° 10´·14W.\n*21·6m 57° 27´·91N., 7° 10´·49W.\n*7·6m 57° 27´·80N., 7° 10´·95W.\n*7·6m 57° 27´·60N., 7° 11´·24W.\n*18·5m 57° 27´·48N., 7° 10´·32W.\n*24·2m 57° 27´·40N., 7° 09´·72W.\n*17·3m 57° 27´·14N., 7° 10´·55W.\n28·1m 57° 27´·15N., 7° 09´·39W.\n46m 57° 27´·14N., 7° 09´·08W.\n39m 57° 26´·77N., 7° 09´·30W.\n*22·9m 57° 26´·54N., 7° 09´·90W.\n*23·3m 57° 26´·72N., 7° 11´·61W.\n21·2m 57° 26´·36N., 7° 09´·65W.\n*18·2m 57° 26´·31N., 7° 11´·68W.\n*21·6m 57° 26´·31N., 7° 11´·42W.\n26·2m 57° 25´·96N., 7° 09´·84W.\n2.104\nWk51/26\n5954(P)/26 SCOTLAND - West Coast - Depths. (continued)\n3. and\nDepth Position\n*5·7m 57° 25´·71N., 7° 11´·10W.\n*8·5m 57° 25´·70N., 7° 11´·05W.\n*8·2m 57° 25´·67N., 7° 11´·28W.\n*4·7m 57° 25´·40N., 7° 11´·06W.\n*15·1m 57° 25´·21N., 7° 10´·62W.\n*14·9m 57° 25´·12N., 7° 11´·39W.\n44m 57° 25´·13N., 7° 09´·73W.\n*8·4m 57° 24´·62N., 7° 11´·19W.\n*22·8m 57° 24´·45N., 7° 10´·95W.\n42m 57° 24´·43N., 7° 09´·98W.\n27·4m 57° 24´·40N., 7° 10´·53W.\n4. Mariners are advised to navigate with caution in the area and consult the ENC and local port authorities for the latest\ninformation.\nCharts will be updated when full details are available.\n5. *Former Notice 5149(P)/26 is cancelled.\n*Indicates new or revised entry.\n(ETRS89 DATUM)\nCharts affected - 1795 (INT 1626) - 2825 - 2841 - 2904 - 5616_11 - 5616_23 - 5616_24\n2.105\nWk51/26",
+      "coordinates": [
+        [
+          57.615517,
+          -7.074633
+        ],
+        [
+          57.614683,
+          -7.059033
+        ],
+        [
+          57.597583,
+          -7.12195
+        ],
+        [
+          57.597533,
+          -7.111417
+        ],
+        [
+          57.499167,
+          -7.138333
+        ],
+        [
+          57.558867,
+          -7.1244
+        ],
+        [
+          57.555417,
+          -7.1272
+        ],
+        [
+          57.54475,
+          -7.127617
+        ],
+        [
+          57.543183,
+          -7.1317
+        ],
+        [
+          57.536167,
+          -7.127167
+        ],
+        [
+          57.526,
+          -7.134167
+        ],
+        [
+          57.524167,
+          -7.1315
+        ],
+        [
+          57.523667,
+          -7.138
+        ],
+        [
+          57.518667,
+          -7.1385
+        ],
+        [
+          57.514,
+          -7.137
+        ],
+        [
+          57.493833,
+          -7.147
+        ],
+        [
+          57.490667,
+          -7.152333
+        ],
+        [
+          57.490667,
+          -7.1505
+        ],
+        [
+          57.485167,
+          -7.153
+        ],
+        [
+          57.478833,
+          -7.143833
+        ],
+        [
+          57.471667,
+          -7.160667
+        ],
+        [
+          57.469667,
+          -7.16
+        ],
+        [
+          57.4715,
+          -7.149167
+        ],
+        [
+          57.468333,
+          -7.169
+        ],
+        [
+          57.465167,
+          -7.174833
+        ],
+        [
+          57.463333,
+          -7.1825
+        ],
+        [
+          57.46,
+          -7.187333
+        ],
+        [
+          57.458,
+          -7.172
+        ],
+        [
+          57.456667,
+          -7.162
+        ],
+        [
+          57.452333,
+          -7.175833
+        ],
+        [
+          57.4525,
+          -7.1565
+        ],
+        [
+          57.452333,
+          -7.151333
+        ],
+        [
+          57.446167,
+          -7.155
+        ],
+        [
+          57.442333,
+          -7.165
+        ],
+        [
+          57.445333,
+          -7.1935
+        ],
+        [
+          57.439333,
+          -7.160833
+        ],
+        [
+          57.4385,
+          -7.194667
+        ],
+        [
+          57.4385,
+          -7.190333
+        ],
+        [
+          57.432667,
+          -7.164
+        ],
+        [
+          57.4285,
+          -7.185
+        ],
+        [
+          57.428333,
+          -7.184167
+        ],
+        [
+          57.427833,
+          -7.188
+        ],
+        [
+          57.423333,
+          -7.184333
+        ],
+        [
+          57.420167,
+          -7.177
+        ],
+        [
+          57.418667,
+          -7.189833
+        ],
+        [
+          57.418833,
+          -7.162167
+        ],
+        [
+          57.410333,
+          -7.1865
+        ],
+        [
+          57.4075,
+          -7.1825
+        ],
+        [
+          57.407167,
+          -7.166333
+        ],
+        [
+          57.406667,
+          -7.1755
+        ]
+      ],
+      "segments": [],
+      "center_lat": 57.615517,
+      "center_lon": -7.074633,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5939(T)/26",
+      "number": 5939,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [
+        "5711(T)/26"
+      ],
+      "title": "SWEDEN - West Coast - Dredging area. Works.",
+      "region": "SWEDEN",
+      "subject": "SWEDEN - West Coast - Dredging area. Works.",
+      "text": "5939(T)/26 SWEDEN - West Coast - Dredging area. Works.\nSource: Swedish notice 1146/20540(T)/26\n1. Dredging works are taking place in the fairway between the following positions:\n57° 42´·87N., 11° 58´·02E.\n57° 42´·50N., 11° 57´·40E.\n2. *Between November 30 and December 16, the fairway through the work area is temporarily closed daily from 1200 to\n2400 for vessels exceeding 60 meters in length or 9 meters in beam. Vessels smaller than 60 meters in length or 9 meters\nin beam may pass.\n3. Navigation of the fairway is permitted while following instructions from VTS Gӧteborg Contact: supervisor, phone +46\n(0)730 68 13 45. VTS Göteborg, VHF ch. 13.\n4. Mariners are required to navigate with caution in the area.\n5. *Former Notice 5711(T)/26 is cancelled.\n*Indicates new or revised entry\n(WGS84 DATUM)\nChart affected - 857 (INT 1317)\n2.106\nWk51/26",
+      "coordinates": [
+        [
+          57.7145,
+          11.967
+        ],
+        [
+          57.708333,
+          11.956667
+        ]
+      ],
+      "segments": [],
+      "center_lat": 57.7145,
+      "center_lon": 11.967,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5943(T)/26",
+      "number": 5943,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "LATVIA - Buoy.",
+      "region": "LATVIA",
+      "subject": "LATVIA - Buoy.",
+      "text": "5943(T)/26 LATVIA - Buoy.\nSource: Latvian Notice 9/132(T)/26\n1. A north cardinal buoy, no topmark, Q, has been deployed, until further notice, in position 56° 58´·448N., 24° 05´·550E.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nChart affected - 2973 (INT 1169)\n2.107\nWk51/26",
+      "coordinates": [
+        [
+          56.974133,
+          24.0925
+        ]
+      ],
+      "segments": [],
+      "center_lat": 56.974133,
+      "center_lon": 24.0925,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5882(T)/26",
+      "number": 5882,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "NORTH SEA - Norwegian Sector - Obstructions. Restricted areas.",
+      "region": "NORTH SEA",
+      "subject": "NORTH SEA - Norwegian Sector - Obstructions. Restricted areas.",
+      "text": "5882(T)/26 NORTH SEA - Norwegian Sector - Obstructions. Restricted areas.\nSource: Norwegian Notice 19/82960(T)/26\n1. Unprotected seabed structures, which risk damage to subsea equipment and fishing gear, exist in the following positions:\nDesignation Position\nObstn 59° 13´·09N., 2° 25´·43E.\nObstn 59° 14´·10N., 2° 21´·03E.\nObstn 59° 14´·31N., 2° 26´·83E.\n59° 28´·60N., 2° 13´·88E.\n2. Trawling is prohibited within a radius of 500m of the structures.\n3. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nCharts affected - 292 - 1405 (INT 1400) - 1427 (INT 1401) - 2182C (INT 1041)\n2.108\nWk51/26",
+      "coordinates": [
+        [
+          59.218167,
+          2.423833
+        ],
+        [
+          59.235,
+          2.3505
+        ],
+        [
+          59.2385,
+          2.447167
+        ],
+        [
+          59.476667,
+          2.231333
+        ]
+      ],
+      "segments": [
+        [
+          [
+            59.218167,
+            2.423833
+          ],
+          [
+            59.235,
+            2.3505
+          ],
+          [
+            59.2385,
+            2.447167
+          ],
+          [
+            59.476667,
+            2.231333
+          ]
+        ]
+      ],
+      "center_lat": 59.218167,
+      "center_lon": 2.423833,
+      "geometry_type": "AREA",
+      "has_coordinates": true
+    },
+    {
+      "id": "5862(T)/26",
+      "number": 5862,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "PORTUGAL - South Coast - Buoy.",
+      "region": "PORTUGAL",
+      "subject": "PORTUGAL - South Coast - Buoy.",
+      "text": "5862(T)/26 PORTUGAL - South Coast - Buoy.\nSource: Portuguese Notice 9/271(T)/26\n1. The lateral light-buoy, Fl(2)G.6s No 3, in position 37° 07´·86N., 8° 31´·90W., is reported extinguished.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nChart affected - 83\n2.109\nWk51/26",
+      "coordinates": [
+        [
+          37.131,
+          -8.531667
+        ]
+      ],
+      "segments": [],
+      "center_lat": 37.131,
+      "center_lon": -8.531667,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5867(T)/26",
+      "number": 5867,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "PORTUGAL - South Coast - Buoy.",
+      "region": "PORTUGAL",
+      "subject": "PORTUGAL - South Coast - Buoy.",
+      "text": "5867(T)/26 PORTUGAL - South Coast - Buoy.\nSource: Portuguese Notice 9/274(T)/26\n1. The lateral light-buoy, Fl.R.4s No 2, in position 36° 58´·04N., 7° 52´·16W. has been removed.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nChart affected - 83\n2.110\nWk51/26",
+      "coordinates": [
+        [
+          36.967333,
+          -7.869333
+        ]
+      ],
+      "segments": [],
+      "center_lat": 36.967333,
+      "center_lon": -7.869333,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5871(T)/26",
+      "number": 5871,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [
+        "3633(T)/25",
+        "4091(T)/26"
+      ],
+      "title": "PORTUGAL - West Coast - Depths.",
+      "region": "PORTUGAL",
+      "subject": "PORTUGAL - West Coast - Depths.",
+      "text": "5871(T)/26 PORTUGAL - West Coast - Depths.\nSource: Portuguese Notice 9/263(T)/26\n1. Depths within the approaches to Lisbon have changed. The most significant are as follows:\n2. The 13·8m depth in position 38° 40´·462N., 9° 17´·931W. no longer exists.\n3. A depth of 14·6m exists in position 38° 40´·402N., 9° 17´·963W.\n4. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n5. Former Notices 3633(T)/25 and 4091(T)/26 are cancelled.\n(WGS84 DATUM)\nCharts affected - 3220 (INT 1875) - 3221 (INT 1876) - 3635\n2.111\nWk51/26",
+      "coordinates": [
+        [
+          38.674367,
+          -9.29885
+        ],
+        [
+          38.673367,
+          -9.299383
+        ]
+      ],
+      "segments": [],
+      "center_lat": 38.674367,
+      "center_lon": -9.29885,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5872(T)/26",
+      "number": 5872,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "PORTUGAL - South Coast - Buoyage. Marine farms.",
+      "region": "PORTUGAL",
+      "subject": "PORTUGAL - South Coast - Buoyage. Marine farms.",
+      "text": "5872(T)/26 PORTUGAL - South Coast - Buoyage. Marine farms.\nSource: Portuguese Notices 9/267(T) - 270(T)/26\n1. The buoys marking the marine farms centred on positions 37° 01´·23N., 8° 53´·26W. and 37° 02´·02N., 8° 50´·97W. may\nbe damaged, out of position or submerged.\n2. The light buoy in position 37° 00´·87N., 8° 53´·67W. is unlit and may be submerged.\n3. The light-buoys marking the marine farm centred in position 37° 03´·80N., 8° 41´·36W. show the following\ninconsistencies:\nCharacteristic Structure Position Problem\nFl(4)Y.12s Yellow Spar, X-Shape 37° 04´·18N., 8° 41´·72W. Unlit\nTopmark\nFl(4)Y.12s Yellow Spar, X-Shape 37° 04´·19N., 8° 40´·99W. Incorrect light characteristic\nTopmark\nFl(4)Y.12s Yellow Spar, X-Shape 37° 03´·40N., 8° 41´·73W. Unlit\nTopmark\n4. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nCharts affected - 89 - 3636\n2.112\nWk51/26",
+      "coordinates": [
+        [
+          37.0205,
+          -8.887667
+        ],
+        [
+          37.033667,
+          -8.8495
+        ],
+        [
+          37.0145,
+          -8.8945
+        ],
+        [
+          37.063333,
+          -8.689333
+        ],
+        [
+          37.069667,
+          -8.695333
+        ],
+        [
+          37.069833,
+          -8.683167
+        ],
+        [
+          37.056667,
+          -8.6955
+        ]
+      ],
+      "segments": [],
+      "center_lat": 37.0205,
+      "center_lon": -8.887667,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5874(T)/26",
+      "number": 5874,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "PORTUGAL - West Coast - Measuring instruments.",
+      "region": "PORTUGAL",
+      "subject": "PORTUGAL - West Coast - Measuring instruments.",
+      "text": "5874(T)/26 PORTUGAL - West Coast - Measuring instruments.\nSource: Portuguese Notice 9/262(T)/26\n1. Unmarked measuring instruments have been established on the seabed in the following positions:\n40° 11´·03N., 8° 55´·27W.\n40° 10´·33N., 8° 55´·01W.\n40° 09´·86N., 8° 54´·45W.\n40° 06´·90N., 8° 53´·41W.\n40° 05´·84N., 8° 53´·91W.\n40° 04´·75N., 8° 54´·52W.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nChart affected - 3228\n2.113\nWk51/26",
+      "coordinates": [
+        [
+          40.183833,
+          -8.921167
+        ],
+        [
+          40.172167,
+          -8.916833
+        ],
+        [
+          40.164333,
+          -8.9075
+        ],
+        [
+          40.115,
+          -8.890167
+        ],
+        [
+          40.097333,
+          -8.8985
+        ],
+        [
+          40.079167,
+          -8.908667
+        ]
+      ],
+      "segments": [],
+      "center_lat": 40.183833,
+      "center_lon": -8.921167,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5873(T)/26",
+      "number": 5873,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "NORTH ATLANTIC OCEAN - Arquipélago da Madeira - Buoy.",
+      "region": "NORTH ATLANTIC OCEAN",
+      "subject": "NORTH ATLANTIC OCEAN - Arquipélago da Madeira - Buoy.",
+      "text": "5873(T)/26 NORTH ATLANTIC OCEAN - Arquipélago da Madeira - Buoy.\nSource: Portuguese Notice 9/276(T)/26\n1. An ODAS buoy, Fl.Y.4s, has been deployed, until further notice, in position 32° 38´·710N., 16° 53´·290W.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nChart affected - 1685 (INT 1920)\n2.114\nWk51/26",
+      "coordinates": [
+        [
+          32.645167,
+          -16.888167
+        ]
+      ],
+      "segments": [],
+      "center_lat": 32.645167,
+      "center_lon": -16.888167,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5895(P)/26",
+      "number": 5895,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "GHANA - Depths.",
+      "region": "GHANA",
+      "subject": "GHANA - Depths.",
+      "text": "5895(P)/26 GHANA - Depths.\nSource: Ghana Ports and Harbours Authority\n1. Extensive dredging has taken place within Tema Port.\n2. Depths in the vicinity of position 5° 37´·8N., 0° 00´·9E. have become deeper.\n3. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n4. These changes will be included in a New Edition of Chart 1391 to be published early 2027.\n(WGS84 DATUM)\nChart affected - 1391\n2.115\nWk51/26",
+      "coordinates": [
+        [
+          5.63,
+          0.015
+        ]
+      ],
+      "segments": [],
+      "center_lat": 5.63,
+      "center_lon": 0.015,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5900(T)/26",
+      "number": 5900,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "CONGO - Platform. Restricted area.",
+      "region": "CONGO",
+      "subject": "CONGO - Platform. Restricted area.",
+      "text": "5900(T)/26 CONGO - Platform. Restricted area.\nSource: French Notice 45/2(T)/26\n1. The platform Prospector 5 has sunk off the coast of Gabon.\n2. A safety exclusion zone, radius 2km, has been established centred on position 4° 10´·9S., 10° 38´·9E.\n3. All access, anchoring and fishing activity is prohibited in the area until further notice.\n(WGS84 DATUM)\nCharts affected - 305 (INT 2813) - 306 (INT 2814)\n2.116\nWk51/26",
+      "coordinates": [
+        [
+          -4.181667,
+          10.648333
+        ]
+      ],
+      "segments": [],
+      "center_lat": -4.181667,
+      "center_lon": 10.648333,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5896(T)/26",
+      "number": 5896,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "INDIA - West Coast - Wreck.",
+      "region": "INDIA",
+      "subject": "INDIA - West Coast - Wreck.",
+      "text": "5896(T)/26 INDIA - West Coast - Wreck.\nSource: NAVAREA VIII Warning 1273/26\n1. A dangerous wreck has been reported in position: 17° 18´·80N., 73° 08´·73E.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nCharts affected - IN 212 - IN 256 (INT 7340) - IN 293 (INT 7022)\n2.117\nWk51/26",
+      "coordinates": [
+        [
+          17.313333,
+          73.1455
+        ]
+      ],
+      "segments": [],
+      "center_lat": 17.313333,
+      "center_lon": 73.1455,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5898(P)/26",
+      "number": 5898,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [
+        "1652(P)/26"
+      ],
+      "title": "INDIAN OCEAN - Submarine cable. Restricted area.",
+      "region": "INDIAN OCEAN",
+      "subject": "INDIAN OCEAN - Submarine cable. Restricted area.",
+      "text": "5898(P)/26 INDIAN OCEAN - Submarine cable. Restricted area.\nSource: Indian Notice 3/45(T)/26 and Myanmar Navy Notice 11/26\n1. A submarine cable is being laid, joining the following positions:\n19° 55´·9N., 91° 44´·9E.\n14° 43´·5N., 93° 18´·0E.\n14° 33´·6N., 93° 28´·3E.\n14° 25´·8N., 93° 39´·7E.\n*14° 11´·9N., 93° 56´·1E.\n*14° 05´·0N., 93° 57´·2E.\n*13° 59´·9N., 94° 00´·5E.\n*13° 55´·1N., 94° 07´·2E.\n*13° 53´·7N., 94° 15´·2E.\n*13° 57´·4N., 94° 32´·1E.\n*13° 54´·5N., 94° 59´·4E.\n*13° 50´·8N., 95° 07´·1E.\n*13° 41´·2N., 95° 19´·6E.\n*13° 25´·8N., 95° 28´·3E.\n*13° 17´·4N., 95° 30´·0E.\n*13° 12´·4N., 95° 33´·0E.\n*13° 10´·5N., 95° 39´·0E.\n*13° 16´·5N., 95° 55´·1E.\n*13° 24´·2N., 96° 00´·7E.\n*14° 01´·9N., 96° 17´·1E.\n*14° 02´·4N., 96° 21´·7E.\n*14° 06´·6N., 96° 25´·0E.\n*14° 07´·8N., 96° 23´·4E.\n2. A 500m protection zone has been established either side of the cable.\n3. Mariners are advised to navigate with caution in the area.\n4. *Former Notice 1652(P)/26 is cancelled.\n*Indicates new or revised entry\n(WGS84 DATUM)\nCharts affected - 817 (INT 7430) - 818 (INT 7433) - 830 - 4071 (INT 71) - 4073 (INT 73) - 4706 (INT 706) - IN 31\n(INT 756) - IN 33 (INT 755) - IN 473 (INT 7031)\n2.118\nWk51/26",
+      "coordinates": [
+        [
+          19.931667,
+          91.748333
+        ],
+        [
+          14.725,
+          93.3
+        ],
+        [
+          14.56,
+          93.471667
+        ],
+        [
+          14.43,
+          93.661667
+        ],
+        [
+          14.198333,
+          93.935
+        ],
+        [
+          14.083333,
+          93.953333
+        ],
+        [
+          13.998333,
+          94.008333
+        ],
+        [
+          13.918333,
+          94.12
+        ],
+        [
+          13.895,
+          94.253333
+        ],
+        [
+          13.956667,
+          94.535
+        ],
+        [
+          13.908333,
+          94.99
+        ],
+        [
+          13.846667,
+          95.118333
+        ],
+        [
+          13.686667,
+          95.326667
+        ],
+        [
+          13.43,
+          95.471667
+        ],
+        [
+          13.29,
+          95.5
+        ],
+        [
+          13.206667,
+          95.55
+        ],
+        [
+          13.175,
+          95.65
+        ],
+        [
+          13.275,
+          95.918333
+        ],
+        [
+          13.403333,
+          96.011667
+        ],
+        [
+          14.031667,
+          96.285
+        ],
+        [
+          14.04,
+          96.361667
+        ],
+        [
+          14.11,
+          96.416667
+        ],
+        [
+          14.13,
+          96.39
+        ]
+      ],
+      "segments": [
+        [
+          [
+            19.931667,
+            91.748333
+          ]
+        ],
+        [
+          [
+            14.725,
+            93.3
+          ],
+          [
+            14.56,
+            93.471667
+          ],
+          [
+            14.43,
+            93.661667
+          ],
+          [
+            14.198333,
+            93.935
+          ],
+          [
+            14.083333,
+            93.953333
+          ],
+          [
+            13.998333,
+            94.008333
+          ],
+          [
+            13.918333,
+            94.12
+          ],
+          [
+            13.895,
+            94.253333
+          ],
+          [
+            13.956667,
+            94.535
+          ],
+          [
+            13.908333,
+            94.99
+          ],
+          [
+            13.846667,
+            95.118333
+          ],
+          [
+            13.686667,
+            95.326667
+          ],
+          [
+            13.43,
+            95.471667
+          ],
+          [
+            13.29,
+            95.5
+          ],
+          [
+            13.206667,
+            95.55
+          ],
+          [
+            13.175,
+            95.65
+          ],
+          [
+            13.275,
+            95.918333
+          ],
+          [
+            13.403333,
+            96.011667
+          ],
+          [
+            14.031667,
+            96.285
+          ],
+          [
+            14.04,
+            96.361667
+          ],
+          [
+            14.11,
+            96.416667
+          ],
+          [
+            14.13,
+            96.39
+          ]
+        ]
+      ],
+      "center_lat": 19.931667,
+      "center_lon": 91.748333,
+      "geometry_type": "AREA",
+      "has_coordinates": true
+    },
+    {
+      "id": "5907(T)/26",
+      "number": 5907,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "INDIA - West Coast - Wreck.",
+      "region": "INDIA",
+      "subject": "INDIA - West Coast - Wreck.",
+      "text": "5907(T)/26 INDIA - West Coast - Wreck.\nSource: NAVAREA VIII Warning 1147/26\n1. A wreck is reported to exist in approximate position 15° 10´·85N., 73° 15´·58E.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nCharts affected - IN 22 (INT 752) - IN 214 - IN 215 - IN 257 (INT 7343) - IN 293 (INT 7022)\n2.119\nWk51/26",
+      "coordinates": [
+        [
+          15.180833,
+          73.259667
+        ]
+      ],
+      "segments": [],
+      "center_lat": 15.180833,
+      "center_lon": 73.259667,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5892(T)/26",
+      "number": 5892,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "VIETNAM - Virtual aid to navigation.",
+      "region": "VIETNAM",
+      "subject": "VIETNAM - Virtual aid to navigation.",
+      "text": "5892(T)/26 VIETNAM - Virtual aid to navigation.\nSource: Vietnam Maritime Safety Corporation Notice 1280/2026\n1. A virtual aid to navigation (V-AIS), has been established in the following positions:\n17° 56´·5N., 106° 34´·5E.\n17° 56´·3N., 106° 34´·5E.\n17° 56´·3N., 106° 34´·7E.\n17° 56´·5N., 106° 34´·7E.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nChart affected - 3989\n2.120\nWk51/26",
+      "coordinates": [
+        [
+          17.941667,
+          106.575
+        ],
+        [
+          17.938333,
+          106.575
+        ],
+        [
+          17.938333,
+          106.578333
+        ],
+        [
+          17.941667,
+          106.578333
+        ]
+      ],
+      "segments": [],
+      "center_lat": 17.941667,
+      "center_lon": 106.575,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5917(T)/26",
+      "number": 5917,
+      "type": "T",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "CHINA - Bo Hai - Works. Restricted area. Wells.",
+      "region": "CHINA",
+      "subject": "CHINA - Bo Hai - Works. Restricted area. Wells.",
+      "text": "5917(T)/26 CHINA - Bo Hai - Works. Restricted area. Wells.\nSource: Chinese Notices 44/1518(T)-1519(T)/26\n1. Well drilling operations are taking place within a radius of 500m centred on the following positions:\n38° 17´·4N., 119° 23´·1E.\nand\n38° 15´·7N., 119° 27´·5E.\n2. Mariners are advised to navigate with caution in the area.\n(CGCS 2000 DATUM)\nCharts affected - 1250 - 1256\n2.121\nWk51/26",
+      "coordinates": [
+        [
+          38.29,
+          119.385
+        ],
+        [
+          38.261667,
+          119.458333
+        ]
+      ],
+      "segments": [],
+      "center_lat": 38.29,
+      "center_lon": 119.385,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5953(P)/26",
+      "number": 5953,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "INDONESIA - Kalimantan - Port development. Dredged area. Works.",
+      "region": "INDONESIA",
+      "subject": "INDONESIA - Kalimantan - Port development. Dredged area. Works.",
+      "text": "5953(P)/26 INDONESIA - Kalimantan - Port development. Dredged area. Works.\nSource: Indonesian Notices 45/362-363/26\n1. Port development and dredging works are taking place within the area bounded by the following positions:\n1° 54´·3S., 116° 06´·1E.\n1° 54´·3S., 116° 52´·9E.\n3° 22´·7S., 116° 35´·0E.\n3° 22´·7S., 115° 56´·2E.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n(WGS84 DATUM)\nCharts affected - 2471 - 2795 - 2892 - 2893 - 3015\n2.122\nWk51/26",
+      "coordinates": [
+        [
+          -1.905,
+          116.101667
+        ],
+        [
+          -1.905,
+          116.881667
+        ],
+        [
+          -3.378333,
+          116.583333
+        ],
+        [
+          -3.378333,
+          115.936667
+        ]
+      ],
+      "segments": [
+        [
+          [
+            -1.905,
+            116.101667
+          ],
+          [
+            -1.905,
+            116.881667
+          ]
+        ],
+        [
+          [
+            -3.378333,
+            116.583333
+          ],
+          [
+            -3.378333,
+            115.936667
+          ]
+        ]
+      ],
+      "center_lat": -1.905,
+      "center_lon": 116.101667,
+      "geometry_type": "AREA",
+      "has_coordinates": true
+    },
+    {
+      "id": "5908(P)/26",
+      "number": 5908,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "BRAZIL - North Coast - Depth.",
+      "region": "BRAZIL",
+      "subject": "BRAZIL - North Coast - Depth.",
+      "text": "5908(P)/26 BRAZIL - North Coast - Depth.\nSource: HYDROLANT 2405/26\n1. Depths up to 18·9m less than charted have been reported to exist in the vicinity of position 1° 57´·88S., 44° 02´·02W.\n2. Mariners are advised to navigate with caution in the area and consult the local port authorities for the latest information.\n3. Charts will be updated when full details are available.\n(WGS84 DATUM)\nCharts affected - 520 - 528 - 543 - 3958\n2.123\nWk51/26",
+      "coordinates": [
+        [
+          -1.964667,
+          -44.033667
+        ]
+      ],
+      "segments": [],
+      "center_lat": -1.964667,
+      "center_lon": -44.033667,
+      "geometry_type": "POINT",
+      "has_coordinates": true
+    },
+    {
+      "id": "5938(P)/26",
+      "number": 5938,
+      "type": "P",
+      "year": 2026,
+      "status": "active",
+      "cancelled_by": null,
+      "cancels": [],
+      "title": "BRAZIL - South Coast - Buoy.",
+      "region": "BRAZIL",
+      "subject": "BRAZIL - South Coast - Buoy.",
+      "text": "5938(P)/26 BRAZIL - South Coast - Buoy.\nSource: HYDROLANT 2343/26\n1. An ODAS buoy, Fl(5)Y.20s , has been established in position 22° 14´·6S., 39° 33´·0W.\n2. Mariners are advised to navigate with caution in the area.\n(WGS84 DATUM)\nC harts affected - 529 - 530\n2.124\nWk51/26",
+      "coordinates": [
+        [
+          -22.243333,
+          -39.55
+        ]
+      ],
+      "segments": [],
+      "center_lat": -22.243333,
+      "center_lon": -39.55,
+      "geometry_type": "POINT",
       "has_coordinates": true
     }
   ]
