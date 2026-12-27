@@ -275,6 +275,9 @@ def normalize_text(txt):
     # 2. Araya giren kelimeler (Pillar, Buoy vb.) ve satır kırılmasını onar:
     txt = re.sub(r'(\d{1,3}\s*°\s*\d+)\s*\n\s*(?:[A-Za-z\s]+)?\s*(\d+[\'\.]\d+[EWNS]\b)', r'\1\2', txt)
     
+    # Ondalık kısmı alt satıra düşen boylam: '74° 07.\n57E' -> '74° 07.57E' (araya tablo kelimesi girebilir)
+    txt = re.sub(r'(\d{1,3}\s*°\s*\d{1,2}\.)[ \t]*\n\s*(?:[A-Za-z]+\s+)?(\d{1,3}\s*[NSEW]\b)', r'\1\2', txt)
+
     # 3. Yön harfi eksikliği onarımı (örn '20° 57.670. has been' -> '20° 57.670E. has been')
     txt = re.sub(r'([NS]\b[\s\.,]+\d{1,3}\s*°\s*\d+(?:\.\d+)?(?:[\'\.]\d+)?)\s*[\.](?=\s+[a-z])', r'\1E.', txt)
     
@@ -489,6 +492,53 @@ def extract_cancel_info(text):
                 cancels.append(ref)
     return cancels, is_self
 
+# Kaptan karari 2026-12-27 (2): UKHO T&P iptalini yalniz (T)/(P) metninde degil, normal
+# chart duzeltmesinde ("Note:Former Notice 1436(P)/24 is cancelled"), New Edition ve chart
+# withdrawal duyurularinda da yazar. Yazim farklari: "GB2206(T)/26", "1064 (P)/25", "921(P)25".
+_ANY_REF = r'(?:GB)?\d{1,5}\s*\([TP]\)\s*/?\s*\d{2}\b'
+_BULLETIN_CANCEL_RX = re.compile(
+    r'(?P<why>\bOn (?:publication|withdrawal) of [^.]{0,60}?)?\b(?:former )?notices?\s+'
+    r'(?P<refs>' + _ANY_REF + r'(?:(?:\s*[,;&]\s*|\s+and\s+|\s*,\s*and\s+)' + _ANY_REF + r')*)\s+'
+    r'(?:is|are|was|were|has been|have been)\s+(?:also\s+|hereby\s+)?cancell?ed', re.IGNORECASE)
+_DATE_RX = re.compile(r'(\d{1,2})(?:st|nd|rd|th)?\s+([A-Z][a-z]+)\s+(20\d{2})')
+
+def bulletin_cancellations(page_text, bulletin_date):
+    """Bir bulten sayfasindaki tum iptaller: [(notice id, "withdrawal"|"edition"|"notice", yururluk tarihi)]."""
+    flat = re.sub(r'\s+', ' ', page_text or '')
+    found = []
+    for m in _BULLETIN_CANCEL_RX.finditer(flat):
+        why = (m.group('why') or '').lower()
+        kind = 'withdrawal' if 'withdrawal' in why else 'edition' if why else 'notice'
+        effective = bulletin_date
+        if kind == 'withdrawal':  # tablo satiri: "JP54 Nippon, ... 30th July 2026 On withdrawal of ..."
+            dates = [d for d in (_make_date(*x) for x in _DATE_RX.findall(flat[:m.start()])) if d]
+            if dates and bulletin_date:
+                effective = max(dates[-1], bulletin_date)
+        for num, ntype, yr in re.findall(r'(\d{1,5})\s*\(([TP])\)\s*/?\s*(\d{2})', m.group('refs'), re.IGNORECASE):
+            found.append((f"{int(num)}({ntype.upper()})/{yr}", kind, effective))
+    return found
+
+def apply_bulletin_cancellations(notices, found, today):
+    """found: [(id, kind, yururluk, kaynak)]. Yalniz withdrawal ile iptal olanlar ayrica isaretlenir:
+    UKHO chart'i biraktigi icin iptal etmistir, sahadaki tehlike suruyor olabilir."""
+    by_id = {}
+    for ref, kind, effective, source in found:
+        if effective is None or effective <= today:
+            by_id.setdefault(ref, []).append((kind, source))
+    changed = 0
+    for n in notices:
+        hits = by_id.get(_norm_notice_id(n["id"]))
+        if not hits or n.get("cancelled_by") == "self":
+            continue
+        others = [h for h in hits if h[0] != 'withdrawal']
+        if n["status"] == "active":
+            n["status"] = "cancelled"
+            n["cancelled_by"] = (others or hits)[0][1]
+            changed += 1
+            if not others:
+                n["cancel_reason"] = "chart-withdrawn"
+    return changed
+
 # K10 + S10(b) + S11/KAPTAN 2026-11-24 (yil filtresi): in-force numerical index dali.
 # Liste SADECE annual/aylik IA PDF'indeki "NUMERICAL INDEX OF NOTICES IN FORCE ON
 # <tarih>" baslikli sayfalardadir; haftalik PDF'lerde yoktur. Tarih PDF ic
@@ -554,6 +604,7 @@ def process_pdfs(run_download=True):
     seen_ids = {}  # id -> index in notices list
     source_pdf = {}  # id -> ilk goruldugu PDF
     published = {}   # id -> yayin tarihi (haftalik kapak / annual liste tarihi)
+    bulletin_cancels = []  # (id, tur, yururluk tarihi, kaynak)
     inforce_lists = {}  # liste tarihi -> id kumesi
 
     # Satır başında başlayan gerçek T&P başlık deseni (Örn: 52(T)/26 IRELAND - East Coast - Buoy.)
@@ -566,9 +617,14 @@ def process_pdfs(run_download=True):
             with pdfplumber.open(pdf_path) as pdf:
                 pdf_date = None
                 if "week_" in pdf_path:
-                    _, pdf_date = weekly_edition(pdf.pages[0].extract_text())
+                    week_no, pdf_date = weekly_edition(pdf.pages[0].extract_text())
                 for page in pdf.pages:
                     raw_text = page.extract_text() or ""
+                    if "week_" in pdf_path and pdf_date:
+                        labels = {"withdrawal": "chart withdrawn", "edition": "New Edition", "notice": "NtM"}
+                        for ref, kind, effective in bulletin_cancellations(raw_text, pdf_date):
+                            bulletin_cancels.append(
+                                (ref, kind, effective, f"{labels[kind]}, Wk {week_no:02d}/{pdf_date.year % 100}"))
                     if "annual" in pdf_path and "NUMERICAL INDEX OF NOTICES IN FORCE" in raw_text:
                         mt = _INFORCE_TITLE_RX.search(re.sub(r'\s+', ' ', raw_text))
                         if mt and pdf_date is None:
@@ -676,6 +732,19 @@ def process_pdfs(run_download=True):
             if tgt is not None and tgt.get("cancelled_by") != "self":
                 tgt["status"] = "cancelled"
                 tgt["cancelled_by"] = n["id"]
+
+    # Son sozu T&P'nin kendi iptal zinciri soyler (hangi notice'in yeniledigi bilgisi korunur).
+    n_bulletin = apply_bulletin_cancellations(notices, bulletin_cancels, datetime.now(timezone.utc).date())
+    print(f"Bultenlerdeki diger iptaller: {n_bulletin}")
+
+    # Kablo/boru hatti geometrisi (kablo-kurallari.md, kaptan onayi 2026-12-27). None: eski geometri kalir.
+    from cable_shapes import cable_shapes
+    for n in notices:
+        parsed = cable_shapes(n["title"], n["text"])
+        if parsed:
+            n["shapes"], n["gaps"] = parsed["shapes"], parsed["gaps"]
+            if parsed["shelf_only"]:
+                n["shelf_only"] = True  # yalniz 200 m'den sig kisim yayimlanmis: notta yazilir
 
     result = {
         "last_updated": datetime.now(timezone.utc).isoformat(),

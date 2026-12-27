@@ -229,6 +229,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .item-center{flex:1;min-width:0}
 .item-title{font-size:13.5px;font-weight:700;color:var(--text);line-height:1.4;overflow-wrap:anywhere}
 .item-region{font-size:11.5px;color:var(--text-muted);margin-top:2px}
+.item-basis{font-size:12px;font-weight:700;color:var(--amber);margin-top:4px}
 
 .item-dist-wrap{text-align:right;min-width:84px;flex:none}
 .item-dist{font-size:17px;font-weight:800;font-family:var(--font-mono)}
@@ -296,6 +297,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
   .value-steps{flex-direction:column}
   #hdr-logo .hdr-sub{display:none}
   .stat-pill{font-size:11px;padding:6px 10px}
+  #hdr{height:auto;min-height:var(--header-h);padding:6px 10px}
+  #hdr-stats{gap:4px}
+  #hdr-stats .stat-pill{font-size:10px;padding:3px 7px;min-height:26px}
 }
 /* Gece kısık-ışık: saf siyah seven ECDIS modu */
 @media (prefers-color-scheme:dark){
@@ -313,6 +317,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
   .item-title { color: #000 !important; font-size: 12pt !important; }
   .item-id { color: #0284c7 !important; font-size: 11pt !important; }
   .item-region { color: #555 !important; }
+  .item-basis { color: #000 !important; }
+  .rpt-warn-block, .rpt-gen-block, .rpt-gen-title { background: #fff !important; color: #000 !important; }
   .item-dist { font-size: 13pt !important; color: #000 !important; }
   .rpt-card-expanded { display: block !important; background: #f8fafc !important; border-top: 1px solid #ddd !important; padding: 8pt !important; }
   .info-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 6pt !important; margin-bottom: 6pt !important; }
@@ -365,15 +371,15 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
       <div class="card">
         <div class="card-title">
           <span>Electronic Route</span>
-          <span style="color:var(--primary-light)">RTZ / GPX</span>
+          <span style="color:var(--primary-light)">RTZ / GPX / RT3 / CVT / RTE / CSV</span>
         </div>
         <div id="drop-zone">
-          <input type="file" id="file-inp" accept=".rtz,.gpx">
+          <input type="file" id="file-inp" accept=".rtz,.gpx,.rt3,.cvt,.csv,.txt,.rte">
           <div class="dz-circle">
             <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
           </div>
           <div style="font-weight:800;font-size:15px;color:#fff">Upload Voyage Route</div>
-          <div class="dz-hint">Tap your .rtz from ECDIS or a standard .gpx file — glove-friendly</div>
+          <div class="dz-hint">Tap your ECDIS route file or a standard .gpx file — glove-friendly</div>
           <div id="file-info" style="margin-top:12px;font-weight:700;color:var(--emerald);font-size:13px"></div>
         </div>
       </div>
@@ -402,6 +408,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
         </div>
       </div>
 
+      <div id="limit-error" role="alert" style="color:var(--red);font-weight:700;font-size:13px;margin-bottom:10px"></div>
       <button id="analyze-btn" class="btn-action" disabled onclick="runAnalysis()">
         <svg style="width:18px;height:18px;fill:currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 14.59L8.71 12.3a1 1 0 111.41-1.42L13 13.76l4.88-4.88a1 1 0 111.41 1.41L13 16.59z"/></svg>
         <span>CHECK ROUTE</span>
@@ -496,6 +503,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
         </div>
       </div>
 
+      <div class="rpt-gen-block" id="rpt-withdrawn" style="display:none">
+        <div class="rpt-gen-title">Cancelled - chart withdrawn (<span id="rpt-withdrawn-count">0</span>)</div>
+        <div>UKHO cancelled this notice because the chart was withdrawn. The hazard may still exist. Check the local source.</div>
+        <div id="rpt-withdrawn-list" style="margin-top:10px"></div>
+      </div>
+
       <!-- E5: GENEL BİLGİ bölümü — koordinatsız kayıtlar, rota analizine dahil değildir (KAPTAN E5 kararı + test-denetim.md E5) -->
       <div class="rpt-gen-block">
         <div class="rpt-gen-title">GENERAL INFORMATION</div>
@@ -535,6 +548,8 @@ const S = {
   waypoints: [],
   tpRaw: [],
   results: [],
+  checked: false,
+  withdrawn: [], /* cancelled only because the chart was withdrawn: shown apart, never counted */
   map: null,
   mapReady: false,
   drawnGroup: null,
@@ -557,7 +572,7 @@ function switchTab(t, autoFit = true) {
       if (S.map) {
         S.map.invalidateSize();
         if (autoFit && S.routeLayer && S.waypoints.length >= 2) {
-          S.map.fitBounds(S.routeLayer.getBounds(), { padding: [60, 60], maxZoom: 12 });
+          S.map.fitBounds(S.routeBounds, { padding: [60, 60], maxZoom: 12 });
         }
       }
     }, 150);
@@ -569,6 +584,7 @@ async function fetchStatusAndData() {
     const r = await fetch(DATA_URL);
     const d = await r.json();
     S.tpRaw = d.notices || [];
+    S.dataDate = (d.last_updated || '').slice(0, 10);
     /* S6: rozet yerine aktif/iptal sayacı (K2/S1/S3 + KAPTAN S4/S6) */
     const na = S.tpRaw.filter(n => (n.status || 'active') === 'active').length;
     const nc = S.tpRaw.filter(n => n.status === 'cancelled').length;
@@ -621,6 +637,11 @@ function parseRoute(txt, filename) {
   return parseRTZ(txt); /* varsayılan: RTZ (IEC 61174); hatalıysa [] döner */
 }
 
+/* Transas, Pasifik rotalarında 180°'yi aşan boylam yazar (örn. 190° = 170°W): nokta atılmaz, çevrilir. */
+function wrapLon(lon) {
+  return Math.abs(lon) <= 180 ? lon : lon - 360 * Math.round(lon / 360);
+}
+
 function parseRT3(txt) {
   /* Kaynak: ROUTES/ROUTE/*.RT3 (Transas/Navi-Sailor, ~2545 dosya). Yapı: XML-benzeri,
      <WayPoint WPName=".." Lat="DMM" Lon="DMM"/>; Lat/Lon DERECE+ONDALIKDAKİKA
@@ -635,8 +656,8 @@ function parseRT3(txt) {
     const lo = /Lon="([^"]*)"/i.exec(tag);
     const lat = la ? parseFloat(la[1]) / 60 : NaN;
     const lon = lo ? parseFloat(lo[1]) / 60 : NaN;
-    if (!isNaN(lat) && !isNaN(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
-      wps.push({ name: nm ? nm[1] : '', lat, lon });
+    if (!isNaN(lat) && !isNaN(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 540)
+      wps.push({ name: nm ? nm[1] : '', lat, lon: wrapLon(lon), gc: /\bLegType="1"/i.test(tag) }); /* 1 = bu noktaya great circle */
   }
   return wps;
 }
@@ -661,11 +682,11 @@ function parseRTE(buf) {
       const z2 = dv.getUint32(o + 16, true);
       const nl = dv.getUint16(o + 20, false);
       if (nl > 64 || o + 22 + nl > dv.byteLength) { skipped++; break; }
-      if (z2 !== 0) { skipped++; o += 22 + nl; continue; } /* Sak-Nag varyantı */
+      if (z2 > 1) { skipped++; o += 22 + nl; continue; } /* z2: bacak tipi, 1 = great circle (RT3 LegType gibi) */
       const nm = dec.decode(new Uint8Array(dv.buffer, dv.byteOffset + o + 22, nl));
       const la = lat / 60, lo = lon / 60;
-      if (!isNaN(la) && !isNaN(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180)
-        wps.push({ name: nm, lat: la, lon: lo });
+      if (!isNaN(la) && !isNaN(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 540)
+        wps.push({ name: nm, lat: la, lon: wrapLon(lo), gc: z2 === 1 });
       o += 22 + nl;
     }
   } catch (e) { /* bozuk kayıt → kısmi sonuç */ }
@@ -696,7 +717,7 @@ function parseCVT(txt) {
       const lat = parseDMM(c[1]), lon = parseDMM(c[2]);
       if (!isNaN(lat) && !isNaN(lon)) wps.push({ name: curName, lat, lon });
       curName = '';
-    }
+    } else if (/^\s*GC\b/.test(ln) && wps.length) wps[wps.length - 1].gc = true; /* bu noktaya gelen bacak */
   }
   return wps;
 }
@@ -728,8 +749,9 @@ function parseCSV(txt) {
   if (li < 0 || oi < 0) return wps; /* lat/lon kolonu yoksa boş */
   for (let i = 1; i < lines.length; i++) {
     const c = lines[i].split(/[,;\t]/);
-    const lat = parseFloat((c[li] || '').replace(',', '.'));
-    const lon = parseFloat((c[oi] || '').replace(',', '.'));
+    /* Yalnız ondalık derece: "1 17.1N" veya kolon kaydıran ondalık virgül yanlış mevki verirdi. */
+    const num = v => /^\s*[+-]?\d+(?:[.,]\d+)?\s*$/.test(v || '') && c.length === head.length ? parseFloat(v.replace(',', '.')) : NaN;
+    const lat = num(c[li]), lon = num(c[oi]);
     if (!isNaN(lat) && !isNaN(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
       wps.push({ name: ni >= 0 ? (c[ni] || '').trim() : '', lat, lon });
   }
@@ -743,7 +765,10 @@ function parseRTZ(txt) {
     const pos = w.querySelector('position');
     const lat = parseFloat(pos ? pos.getAttribute('lat') : w.getAttribute('lat'));
     const lon = parseFloat(pos ? pos.getAttribute('lon') : w.getAttribute('lon'));
-    if (!isNaN(lat) && !isNaN(lon)) wps.push({ lat, lon });
+    if (!isNaN(lat) && !isNaN(lon)) {
+      const leg = w.querySelector('leg');
+      wps.push({ name: (w.getAttribute('name') || '').trim(), lat, lon, gc: /^orthodrome$/i.test((leg && leg.getAttribute('geometryType')) || '') });
+    }
   });
   return wps;
 }
@@ -751,40 +776,94 @@ function parseRTZ(txt) {
 function parseGPX(txt) {
   const doc = new DOMParser().parseFromString(txt, 'application/xml');
   const wps = [];
+  const gpxName = pt => ([...pt.children].find(c => c.localName === 'name')?.textContent || '').trim();
   doc.querySelectorAll('rtept').forEach(pt => {
     const lat = parseFloat(pt.getAttribute('lat'));
     const lon = parseFloat(pt.getAttribute('lon'));
-    if (!isNaN(lat) && !isNaN(lon)) wps.push({ lat, lon });
+    if (!isNaN(lat) && !isNaN(lon)) wps.push({ name: gpxName(pt), lat, lon });
   });
   if (!wps.length) {
     doc.querySelectorAll('trkpt').forEach(pt => {
       const lat = parseFloat(pt.getAttribute('lat'));
       const lon = parseFloat(pt.getAttribute('lon'));
-      if (!isNaN(lat) && !isNaN(lon)) wps.push({ lat, lon });
+      if (!isNaN(lat) && !isNaN(lon)) wps.push({ name: gpxName(pt), lat, lon });
     });
   }
   return wps;
 }
 
+/* Rota dosyasını okur. Eksik okunan dosya kabul edilmez: kısalmış rota denetlenmiş gibi görünürdü. */
+function readRouteFile(name, ab) {
+  let fmt = detectRouteFormat('', name, ab);
+  if (fmt === 'DOCUMENT') throw new Error('this is a Word passage-plan document, not a route');
+  let wps, declared, skipped = 0;
+  if (fmt === 'RTE') {
+    wps = parseRTE(ab);
+    skipped = parseRTE.skipped;
+    declared = new DataView(ab).getInt16(0, true) - skipped;
+  } else {
+    const txt = new TextDecoder(fmt === 'CVT' ? 'windows-1252' : 'utf-8').decode(ab);
+    const count = re => (txt.match(re) || []).length;
+    fmt = detectRouteFormat(txt, name);
+    wps = parseRoute(txt, name);
+    if (fmt === 'RT3') {
+      const m = /<WayPoints\b[^>]*\bWPCount="(\d+)"/i.exec(txt);
+      declared = m ? Number(m[1]) : count(/<WayPoint\b[^>]*\bLat=/gi);
+    } else if (fmt === 'CVT') declared = Math.max(count(/^\s*WP\s+\d+/gim), count(/^\s*Lat\b/gim));
+    else if (fmt === 'NMEA') declared = count(/^\s*\$..WPL\b/gm);
+    else if (fmt === 'CSV') declared = txt.split(/\r?\n/).filter(l => l.trim()).length - 1;
+    else {
+      const doc = new DOMParser().parseFromString(txt.replace(/ xmlns(?::\w+)?="[^"]*"/g, ''), 'application/xml');
+      if (doc.querySelector('parsererror')) throw new Error(fmt === 'BILINMIYOR' ? 'route format not recognised' : 'the file is damaged or incomplete');
+      declared = doc.querySelectorAll('waypoint').length || doc.querySelectorAll('rtept').length || doc.querySelectorAll('trkpt').length;
+      if (fmt === 'BILINMIYOR' && wps.length) fmt = 'RTZ';
+    }
+  }
+  if (wps.length !== declared) throw new Error(`the file is damaged or incomplete: ${wps.length} of ${declared} waypoints could be read`);
+  if (wps.length < 2) throw new Error('no route found in this file');
+  return { fmt, wps, skipped };
+}
+
+const gcCount = wps => wps.filter((w, i) => i > 0 && w.gc).length;
+const gcText = wps => gcCount(wps) ? `, ${gcCount(wps)} great-circle leg(s)` : '';
+
+/* Yeni rota: önceki rotanın sonucu ekranda kalmaz. */
+function setRoute(wps, name = '') {
+  S.waypoints = wps; S.routeName = name;
+  clearResults();
+  document.getElementById('analyze-btn').disabled = wps.length < 2;
+  if (S.mapReady) renderRoute();
+}
+
+function clearResults() {
+  S.results = []; S.withdrawn = []; S.checked = false;
+  document.getElementById('stat-red').style.display = 'none';
+  document.getElementById('stat-amber').style.display = 'none';
+  if (S.mapReady) renderMarkers();
+  renderReport();
+}
+
+/* Sınır değişince eski sonuç geçersizdir. */
+for (const id of ['inp-safety', 'inp-xtd']) document.getElementById(id).addEventListener('input', () => {
+  if (!S.checked) return;
+  clearResults();
+  document.getElementById('limit-error').textContent = 'Limits changed. Press CHECK ROUTE again.';
+});
+
 document.getElementById('file-inp').addEventListener('change', async e => {
   const file = e.target.files[0];
   if (!file) return;
-  const ab = await file.arrayBuffer();
-  const afmt = detectRouteFormat('', file.name, ab);
-  if (afmt === 'DOCUMENT') {
-    document.getElementById('file-info').textContent = `⚠ ${file.name} is a Word passage-plan document, not a route — open it in Word, or convert the RT3 twin in the Convert tab.`;
-    document.getElementById('analyze-btn').disabled = true;
-    return;
+  const info = document.getElementById('file-info');
+  try {
+    const { wps, skipped } = readRouteFile(file.name, await file.arrayBuffer());
+    setRoute(wps, file.name);
+    info.textContent = `✓ ${file.name} ready (${wps.length} Waypoints${gcText(wps)})` +
+      (skipped ? ` — ⚠ route incomplete: ${skipped} waypoint(s) could not be read. Compare with the ECDIS.` : '');
+  } catch (err) {
+    setRoute([]);
+    info.textContent = `❌ ${file.name} not loaded: ${err.message}.`;
   }
-  S.waypoints = afmt === 'RTE' ? parseRTE(ab)
-    : parseRoute(new TextDecoder(afmt === 'CVT' ? 'windows-1252' : 'utf-8').decode(ab), file.name);
-  if (S.waypoints.length >= 2) {
-    document.getElementById('analyze-btn').disabled = false;
-    document.getElementById('file-info').textContent = `✓ ${file.name} ready (${S.waypoints.length} Waypoints)`;
-  } else {
-    document.getElementById('file-info').textContent = `❌ Unable to read waypoints from ${file.name}`;
-    document.getElementById('analyze-btn').disabled = true;
-  }
+  e.target.value = ''; /* aynı dosya yeniden seçilebilsin */
 });
 
 /* ==================== CONVERT TAB (yükle → tanı → önizle → indir) ==================== */
@@ -798,7 +877,7 @@ function buildRTZ(wps, name) {
   s += '  <routeInfo routeName="' + escXml(name || 'Converted') + '"/>\n  <waypoints>\n';
   wps.forEach((w, i) => {
     s += '    <waypoint id="' + (i + 1) + '"' + (w.name ? ' name="' + escXml(w.name) + '"' : '') + '>\n';
-    s += '      <position lat="' + w.lat.toFixed(6) + '" lon="' + w.lon.toFixed(6) + '"/>\n    </waypoint>\n';
+    s += '      <position lat="' + w.lat.toFixed(6) + '" lon="' + w.lon.toFixed(6) + '"/>\n' + (w.gc ? '      <leg geometryType="Orthodrome"/>\n' : '') + '    </waypoint>\n';
   });
   return s + '  </waypoints>\n</route>\n';
 }
@@ -827,72 +906,37 @@ function downloadConv(kind) {
 
 function previewOnMap() {
   if (C.wps.length < 2) return;
-  S.waypoints = C.wps.map(w => ({ lat: w.lat, lon: w.lon })); /* audit iç formatı */
+  if (!S.mapReady) initMap();
+  setRoute(C.wps, C.name);
+  document.getElementById('file-info').textContent = `✓ ${C.name} ready (${C.wps.length} Waypoints)`;
   switchTab('map');
-  if (S.mapReady) renderRoute();
 }
 
 document.getElementById('conv-inp').addEventListener('change', async e => {
   const file = e.target.files[0];
   if (!file) return;
-  const ab = await file.arrayBuffer();
-  const fmt = detectRouteFormat('', file.name, ab);
-  let wps = [], det = fmt;
-  /* DOCUMENT (OLE/Word geçiş-planı belgesi): parse deneme, uyar + dur.
-     Kaynak: S12 cevabı + Kaptan kararı (2) — belge olarak saklanır. */
-  if (fmt === 'DOCUMENT') {
-    document.getElementById('conv-fmt').style.display = '';
-    document.getElementById('conv-fmt').className = 'fmt-badge unknown';
-    document.getElementById('conv-fmt').textContent = 'DOCUMENT — NOT A ROUTE';
-    document.getElementById('conv-info').textContent = '⚠ ' + file.name + ': not a route file — a Word passage-plan document (STAMCO SMS template). Cannot be converted as a route — keep it as a document.';
-    document.getElementById('conv-prev-card').style.display = 'none';
-    return;
-  }
-  if (fmt === 'RTE') {
-    /* Kaynak: S12 cevabı — Transas Navi-Sailor binary, RT3'ün kardeşi. */
-    wps = parseRTE(ab);
-    const sk = parseRTE.skipped || 0;
-    C.wps = wps; C.name = file.name; C.fmt = 'RTE';
-  } else if (fmt === 'BILINMIYOR') {
-    /* Örnek bulunamadı: JRC JAN-901/920, FURUNO FEV, Kelvin Hughes, MARIS, Consilium
-       için ROUTES'ta örnek + herkese açık spec yok (S12 cevabı). Modern JRC/FURUNO
-       cihazlar RTZ (IEC 61174) import eder — RTZ dosyasıyla deneyin. */
-    document.getElementById('conv-fmt').style.display = '';
-    document.getElementById('conv-fmt').className = 'fmt-badge unknown';
-    document.getElementById('conv-fmt').textContent = 'BINARY — UNSUPPORTED';
-    document.getElementById('conv-info').textContent = '❌ ' + file.name + ': unrecognised binary format (a sample file is needed for JRC/FURUNO/KH/MARIS/Consilium). Modern units import RTZ — try an RTZ file.';
-    document.getElementById('conv-prev-card').style.display = 'none';
-    return;
-  } else {
-  const txt = (fmt === 'CVT' || file.name.toLowerCase().endsWith('.cvt'))
-    /* Kaynak: denetçi devir bulgusu 2026-11-24 — CVT Latin-1/Win-1252 (0xF8 derece);
-       file.text() UTF-8 okuyunca U+FFFD olur, parseDMM dakikayı derece sanır. */
-    ? new TextDecoder('windows-1252').decode(ab)
-    : new TextDecoder('utf-8').decode(ab);
-  det = detectRouteFormat(txt, file.name);
-  wps = parseRoute(txt, file.name);
-  C.wps = wps; C.name = file.name; C.fmt = det;
-  }
-  const badge = document.getElementById('conv-fmt');
+  const badge = document.getElementById('conv-fmt'), info = document.getElementById('conv-info');
   badge.style.display = '';
-  if (wps.length >= 1) {
+  C.wps = []; C.name = file.name;
+  try {
+    const { fmt, wps, skipped } = readRouteFile(file.name, await file.arrayBuffer());
+    C.wps = wps; C.fmt = fmt;
     badge.className = 'fmt-badge';
-    badge.textContent = det + ' · ' + wps.length + ' WP' + ((parseRTE.skipped && det === 'RTE') ? ' (' + parseRTE.skipped + ' record(s) skipped)' : '');
-    document.getElementById('conv-info').textContent = `✓ ${file.name} recognised (${det}, ${wps.length} waypoints)`;
-    const tb = document.getElementById('conv-tbody');
-    tb.innerHTML = wps.map((w, i) =>
+    badge.textContent = `${fmt} · ${wps.length} WP` + (skipped ? ` (${skipped} record(s) skipped)` : '');
+    info.textContent = `✓ ${file.name} recognised (${fmt}, ${wps.length} waypoints${gcText(wps)})` + (gcCount(wps) ? ' — GPX cannot mark great-circle legs, use RTZ.' : '') +
+      (skipped ? ' — ⚠ route incomplete, compare with the ECDIS.' : '');
+    document.getElementById('conv-tbody').innerHTML = wps.map((w, i) =>
       '<tr><td>' + (i + 1) + '</td><td>' + escXml(w.name || ('WP' + (i + 1))) + '</td><td>' +
       w.lat.toFixed(5) + '</td><td>' + w.lon.toFixed(5) + '</td></tr>').join('');
     document.getElementById('conv-count').textContent = wps.length + ' waypoints';
-    document.getElementById('conv-prev-card').style.display = '';
-    document.getElementById('dl-rtz').disabled = wps.length < 2;
-    document.getElementById('dl-gpx').disabled = wps.length < 2;
-  } else {
+  } catch (err) {
     badge.className = 'fmt-badge unknown';
-    badge.textContent = 'NOT RECOGNISED';
-    document.getElementById('conv-info').textContent = `❌ ${file.name}: no waypoints read. Sample file required.`;
-    document.getElementById('conv-prev-card').style.display = 'none';
+    badge.textContent = 'NOT LOADED';
+    info.textContent = `❌ ${file.name} not loaded: ${err.message}. Most ECDIS units can export RTZ.`;
   }
+  document.getElementById('conv-prev-card').style.display = C.wps.length ? '' : 'none';
+  document.getElementById('dl-rtz').disabled = document.getElementById('dl-gpx').disabled = !C.wps.length;
+  e.target.value = '';
 });
 
 /* ==================== DISTANCE MATH ==================== */
@@ -904,55 +948,293 @@ function hvNM(la1, lo1, la2, lo2) {
   return 2 * R_NM * Math.asin(Math.sqrt(Math.min(1, a)));
 }
 
-function ptToSegmentNM(plat, plon, la1, lo1, la2, lo2) {
-  const segLen = hvNM(la1, lo1, la2, lo2);
-  if (segLen < 1e-6) return hvNM(plat, plon, la1, lo1);
-  const meanLat = toR((la1 + la2 + plat) / 3);
-  const cosL = Math.cos(meanLat);
-  const px = (plon - lo1) * 60 * cosL, py = (plat - la1) * 60;
-  const dx = (lo2 - lo1) * 60 * cosL, dy = (la2 - la1) * 60;
-  const segSq = dx*dx + dy*dy;
-  if (segSq < 1e-6) return hvNM(plat, plon, la1, lo1);
-  const t = Math.max(0, Math.min(1, (px * dx + py * dy) / segSq));
-  const projLat = la1 + t * (la2 - la1);
-  const projLon = lo1 + t * (lo2 - lo1);
-  return hvNM(plat, plon, projLat, projLon);
+/* Same logic as mobile/src/core/geo.ts. Change both together. */
+const NM_PER_DEG = toR(1) * R_NM;
+
+function mercY(lat) {
+  const c = Math.max(-89.9, Math.min(89.9, lat));
+  return Math.log(Math.tan(Math.PI / 4 + toR(c) / 2)) * 180 / Math.PI;
 }
 
-function getNoticeDistance(notice, wps) {
-  const coords = notice.coordinates || [];
-  if (!coords.length || wps.length < 2) return Infinity;
+function mercLat(y) {
+  return (2 * Math.atan(Math.exp(toR(y))) - Math.PI / 2) * 180 / Math.PI;
+}
+
+// Next longitude, shifted by whole turns to within 180 degrees of the previous one.
+function unwrapLon(lon, prev) {
+  return lon - 360 * Math.round((lon - prev) / 360);
+}
+
+function makeBox(lats, lons) {
+  let la1 = Infinity, la2 = -Infinity, lo1 = Infinity, lo2 = -Infinity, ok = lats.length > 0;
+  for (let i = 0; i < lats.length; i++) {
+    if (!(Math.abs(lats[i]) <= 90) || !Number.isFinite(lons[i]))
+      ok = false; // bad value: never reject
+    la1 = Math.min(la1, lats[i]);
+    la2 = Math.max(la2, lats[i]);
+    lo1 = Math.min(lo1, lons[i]);
+    lo2 = Math.max(lo2, lons[i]);
+  }
+  return { la1, la2, lo1, lo2, cos: Math.cos(toR(Math.max(Math.abs(la1), Math.abs(la2)))), ok };
+}
+
+// True only if every point of p is provably more than limitNM from every point of q
+// (latitude gap, then haversine lower bound for the longitude gap taken round the globe).
+function boxesApart(p, q, limitNM, limitHav) {
+  if (!p.ok || !q.ok)
+    return false;
+  if (Math.max(p.la1 - q.la2, q.la1 - p.la2) * NM_PER_DEG > limitNM + 1e-6)
+    return true;
+  const shift = 360 * Math.round((p.lo1 + p.lo2 - q.lo1 - q.lo2) / 720);
+  const gap = Math.max(p.lo1 - q.lo2 - shift, q.lo1 + shift - p.lo2);
+  if (gap <= 0)
+    return false;
+  return p.cos * q.cos * Math.sin(toR(Math.min(gap, 180)) / 2) ** 2 > limitHav + 1e-12;
+}
+
+// Positions along the route as sailed. A great-circle leg is cut into pieces short enough (10 NM) to be
+// straight on the chart; every other leg is one straight line (rhumb line).
+function trackPoints(wps) {
+  const out = [];
+  wps.forEach((b, i) => {
+    const a = wps[i - 1];
+    const nm = a && b.gc ? hvNM(a.lat, a.lon, b.lat, b.lon) : 0;
+    const w = nm / R_NM, n = Math.ceil(nm / 10);
+    if (n > 1 && Math.sin(w) > 1e-6) {
+      const vec = (p) => [
+        Math.cos(toR(p.lat)) * Math.cos(toR(p.lon)), Math.cos(toR(p.lat)) * Math.sin(toR(p.lon)), Math.sin(toR(p.lat))];
+      const u = vec(a), v = vec(b);
+      for (let k = 1; k < n; k++) {
+        const p = Math.sin((1 - k / n) * w), q = Math.sin((k / n) * w);
+        const [x, y, z] = u.map((c, j) => p * c + q * v[j]);
+        out.push({ lat: Math.atan2(z, Math.hypot(x, y)) * 180 / Math.PI, lon: Math.atan2(y, x) * 180 / Math.PI });
+      }
+    }
+    out.push(b);
+  });
+  return out;
+}
+
+function prepareRoute(wps) {
+  const legs = [];
+  const track = trackPoints(wps);
+  for (let i = 0; i < track.length - 1; i++) {
+    const a = track[i], b = track[i + 1];
+    const x2 = unwrapLon(b.lon, a.lon);
+    legs.push({
+      x1: a.lon, y1: mercY(a.lat), x2, y2: mercY(b.lat), box: makeBox([a.lat, b.lat], [a.lon, x2]),
+    });
+  }
+  return legs;
+}
+
+// Nearest point is found on the Mercator chart (as drawn, i.e. rhumb line), then measured by haversine.
+function chartPointToSegmentNM(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, sq = dx * dx + dy * dy;
+  const t = sq > 0 ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / sq)) : 0;
+  return hvNM(mercLat(py), px, mercLat(y1 + t * dy), x1 + t * dx);
+}
+
+function side(ax, ay, bx, by, px, py) {
+  return (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+}
+
+// Non-zero winding: also covers the overlaps of a self-crossing outline (safe side).
+function insidePolygon(px, py, xs, ys) {
+  let w = 0;
+  for (let i = 0; i < xs.length; i++) {
+    const j = (i + 1) % xs.length;
+    if (ys[i] <= py) {
+      if (ys[j] > py && side(xs[i], ys[i], xs[j], ys[j], px, py) > 0)
+        w++;
+    }
+    else if (ys[j] <= py && side(xs[i], ys[i], xs[j], ys[j], px, py) < 0)
+      w--;
+  }
+  return w !== 0;
+}
+
+// Leg to one drawn shape (closed = polygon, otherwise polyline). 0 if crossing or inside.
+function legToShapeNM(leg, xs, ys, closed) {
+  const { x1, y1, x2, y2 } = leg;
+  if (closed && (insidePolygon(x1, y1, xs, ys) || insidePolygon(x2, y2, xs, ys)))
+    return 0;
   let minD = Infinity;
-  for (const [la, lo] of coords) {
-    for (let i = 0; i < wps.length - 1; i++) {
-      const d = ptToSegmentNM(la, lo, wps[i].lat, wps[i].lon, wps[i+1].lat, wps[i+1].lon);
+  for (let i = 0; i < (closed ? xs.length : xs.length - 1); i++) {
+    const j = (i + 1) % xs.length;
+    const ax = xs[i], ay = ys[i], bx = xs[j], by = ys[j];
+    if (side(x1, y1, x2, y2, ax, ay) * side(x1, y1, x2, y2, bx, by) < 0 &&
+      side(ax, ay, bx, by, x1, y1) * side(ax, ay, bx, by, x2, y2) < 0)
+      return 0;
+    minD = Math.min(minD, chartPointToSegmentNM(ax, ay, x1, y1, x2, y2), chartPointToSegmentNM(bx, by, x1, y1, x2, y2), chartPointToSegmentNM(x1, y1, ax, ay, bx, by), chartPointToSegmentNM(x2, y2, ax, ay, bx, by));
+  }
+  return minD;
+}
+
+// A longer leg between two published positions is drawn dashed and measured as approximate.
+const LONG_LEG_NM = 80;
+
+function havOf(limitNM) {
+  return limitNM < Math.PI * R_NM ? Math.sin(Math.max(0, limitNM) / (2 * R_NM)) ** 2 : Infinity;
+}
+// Distance from route to the nearest of the positions themselves. Legs are straight on the chart (rhumb line).
+function cornerDistanceNM(coords, legs, limitNM) {
+  const limitHav = havOf(limitNM);
+  let minD = Infinity;
+  const box = makeBox(coords.map(c => c[0]), coords.map(c => c[1]));
+  for (const leg of legs) {
+    if (boxesApart(box, leg.box, limitNM, limitHav)) continue;
+    for (const [la, lo] of coords) {
+      const x = lo + 360 * Math.round(((leg.x1 + leg.x2) / 2 - lo) / 360); // same side of 180 as the leg
+      const d = chartPointToSegmentNM(x, mercY(la), leg.x1, leg.y1, leg.x2, leg.y2);
       if (d < minD) minD = d;
     }
   }
   return minD;
 }
-
-/* ==================== ANALYSIS EXECUTION ==================== */
-function runAnalysis() {
-  const safetyDist = parseFloat(document.getElementById('inp-safety').value) || 15;
-  const xtd = parseFloat(document.getElementById('inp-xtd').value) || 0.5;
-
-  const results = [];
-  for (const notice of S.tpRaw) {
-    if (!notice.has_coordinates) continue;
-    const dist = getNoticeDistance(notice, S.waypoints);
-    if (dist <= safetyDist) {
-      const color = dist <= xtd ? 'red' : 'amber';
-      results.push({ notice, color, distance: Math.round(dist * 10) / 10 });
+// Distance from route to one outline as drawn on the map. Never more than minD.
+function outlineDistanceNM(shape, isArea, legs, limitNM, minD) {
+  const limitHav = havOf(limitNM);
+  const pts = shape.filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  if (pts.length < (isArea ? 3 : 2))
+    return minD; // drawn as dots or not at all: corner distance applies
+  const lons = [];
+  for (const p of pts)
+    lons.push(lons.length ? unwrapLon(p[1], lons[lons.length - 1]) : p[1]);
+  const ys = pts.map(p => mercY(p[0]));
+  const box = makeBox(pts.map(p => p[0]), lons);
+  for (const leg of legs) {
+    if (minD === 0)
+      return 0;
+    if (boxesApart(box, leg.box, limitNM, limitHav))
+      continue;
+    const shift = 360 * Math.round((leg.x1 + leg.x2 - box.lo1 - box.lo2) / 720);
+    const d = legToShapeNM(leg, shift ? lons.map(x => x + shift) : lons, ys, isArea);
+    if (d < minD)
+      minD = d;
+  }
+  return minD;
+}
+// Distance from route to a notice without `shapes`. LINE/AREA are measured as drawn on the map, never
+// more than the corner-point distance; POINT uses the corner-point distance only. Results up to limitNM
+// are exact; beyond it the value may be larger than the real distance (or Infinity), never below limitNM.
+function getNoticeDistance(notice, legs, limitNM = Infinity) {
+  const coords = notice.coordinates || [];
+  if (!legs.length)
+    return Infinity;
+  let minD = cornerDistanceNM(coords, legs, limitNM);
+  const isArea = notice.geometry_type === 'AREA';
+  if (!isArea && notice.geometry_type !== 'LINE')
+    return minD;
+  const outlines = notice.segments && notice.segments.length > 0 ? notice.segments : [coords];
+  for (const outline of outlines)
+    minD = outlineDistanceNM(outline, isArea, legs, limitNM, minD);
+  return minD;
+}
+// Cuts a line at its long legs: `runs` are the parts between them (a run can be one position).
+function splitLine(points) {
+  const runs = [[points[0]]], longLegs = [];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i];
+    if (hvNM(a[0], a[1], b[0], b[1]) > LONG_LEG_NM) {
+      longLegs.push([a, b]);
+      runs.push([b]);
+    }
+    else
+      runs[runs.length - 1].push(b);
+  }
+  return { runs, longLegs };
+}
+function measureNotice(notice, legs, limitNM = Infinity) {
+  if (!notice.shapes || !notice.shapes.length) {
+    return { precise: getNoticeDistance(notice, legs, limitNM), approximate: Infinity, unpublished: false };
+  }
+  let precise = Infinity, approximate = Infinity;
+  for (const { type, points, width_nm: width = 0 } of notice.shapes) {
+    const reach = limitNM + width;
+    const { runs, longLegs } = type === 'LINE' ? splitLine(points) : { runs: type === 'AREA' ? [points] : [], longLegs: [] };
+    let d = cornerDistanceNM(points, legs, reach);
+    for (const run of runs) {
+      // A single position is also measured as a line without length: the same way as the long leg it ends.
+      d = outlineDistanceNM(type === 'LINE' && run.length === 1 ? [run[0], run[0]] : run, type === 'AREA', legs, reach, d);
+    }
+    precise = Math.min(precise, Math.max(0, d - width));
+    for (const leg of longLegs) {
+      approximate = Math.min(approximate, Math.max(0, outlineDistanceNM(leg, false, legs, reach, Infinity) - width));
     }
   }
+  const unpublished = precise > limitNM && approximate > limitNM &&
+    (notice.gaps || []).some(gap => outlineDistanceNM(gap, false, legs, limitNM, Infinity) <= limitNM);
+  return { precise, approximate, unpublished };
+}
 
-  results.sort((a,b) => a.distance - b.distance);
-  S.results = results;
+const SHELF_NOTE = 'Only parts in water less than 200 m deep are published in this notice.';
+const BASIS_TEXT = {
+  approximate: 'Line approximate: positions between the published points are not given.',
+  unpublished: 'Cable continues between the published parts. Position not published in this notice - check NAVAREA warnings.',
+};
+
+const round = (d) => Math.round(d * 10) / 10;
+/** Null when the notice is farther than safetyNM. Only published positions can make it red. */
+function assessNotice(notice, legs, safetyNM, xtdNM) {
+  const { precise, approximate, unpublished } = measureNotice(notice, legs, safetyNM);
+  if (precise <= xtdNM && precise <= safetyNM)
+    return { notice, color: 'red', distance: round(precise) };
+  if (approximate < precise - 1e-6 && approximate <= safetyNM) {
+    return { notice, color: 'amber', distance: round(approximate), basis: 'approximate' };
+  }
+  if (precise <= safetyNM)
+    return { notice, color: 'amber', distance: round(precise) };
+  return unpublished ? { notice, color: 'amber', distance: null, basis: 'unpublished' } : null;
+}
+/** Red first, then by distance; results without a distance last. */
+function byUrgency(a, b) {
+  if (a.color !== b.color)
+    return a.color === 'red' ? -1 : 1;
+  if (a.distance === null || b.distance === null)
+    return Number(a.distance === null) - Number(b.distance === null);
+  return a.distance - b.distance;
+}
+
+/* ==================== ANALYSIS EXECUTION ==================== */
+function isChartWithdrawn(n) { return n.status === 'cancelled' && n.cancel_reason === 'chart-withdrawn'; }
+
+/* A route that passes an unpublished section has no distance: never print one for it. */
+function distanceText(r) {
+  if (r.distance === null) return 'Position not published';
+  return `${r.basis === 'approximate' ? 'approx. ' : ''}${r.distance} NM`;
+}
+
+function geometryText(n) {
+  return n.shapes && n.shapes.length ? [...new Set(n.shapes.map(s => s.type))].join(' + ') : n.geometry_type;
+}
+
+function runAnalysis() {
+  const safetyDist = Number(document.getElementById('inp-safety').value);
+  const xtd = Number(document.getElementById('inp-xtd').value);
+  const problem = !S.tpRaw.length ? 'Notices are not loaded. Check the internet connection and reload the page.'
+    : S.waypoints.length < 2 ? 'Upload a route first.'
+    : !(safetyDist > 0) || !(xtd > 0) ? 'Enter both limits as a distance in NM greater than 0.'
+    : xtd > safetyDist ? 'The track limit (XTD) cannot be greater than the caution corridor.' : '';
+  document.getElementById('limit-error').textContent = problem;
+  if (problem) return;
+
+  const results = [], withdrawn = [];
+  const legs = prepareRoute(S.waypoints);
+  for (const notice of S.tpRaw) {
+    if (!notice.has_coordinates) continue;
+    const result = assessNotice(notice, legs, safetyDist, xtd);
+    if (result) (isChartWithdrawn(notice) ? withdrawn : results).push(result);
+  }
+  S.checked = true;
+  S.limits = { safetyDist, xtd };
+  S.results = results.sort(byUrgency);
+  S.withdrawn = withdrawn.sort(byUrgency);
 
   // Header badges update
-  const rc = results.filter(r => r.color === 'red').length;
-  const yc = results.filter(r => r.color === 'amber').length;
+  const active = results.filter(r => matchesStatus(r.notice, 'ACTIVE'));
+  const rc = active.filter(r => r.color === 'red').length;
+  const yc = active.filter(r => r.color === 'amber').length;
   const bRed = document.getElementById('stat-red');
   const bYel = document.getElementById('stat-amber');
   bRed.textContent = `${rc} Conflict`; bRed.style.display = rc ? 'inline-flex' : 'none';
@@ -1000,62 +1282,119 @@ function initMap() {
 
 function renderRoute() {
   if (S.routeLayer) S.map.removeLayer(S.routeLayer);
-  const ll = S.waypoints.map(w => [w.lat, w.lon]);
-  S.routeLayer = L.polyline(ll, { color:'#0284c7', weight:4, opacity:0.95 }).addTo(S.map);
+  const ll = forMap(trackPoints(S.waypoints).map(w => [w.lat, w.lon]));
+  const style = { color:'#0284c7', weight:4, opacity:0.95 };
+  const main = L.polyline(ll, style);
+  S.routeLayer = L.layerGroup([main]).addTo(S.map);
+  S.routeBounds = main.getBounds();
+  /* 180° geçen rota: notice'ler kendi boylamında çizilir, rota dünyanın iki kopyasında da görünür. */
+  S.routeCrosses180 = ll.some(p => Math.abs(p[1]) > 180);
+  if (S.routeCrosses180)
+    [-360, 360].forEach(d => S.routeLayer.addLayer(L.polyline(ll.map(p => [p[0], p[1] + d]), style)));
 
   setTimeout(() => {
     if (S.map && S.routeLayer && S.waypoints.length >= 2) {
       S.map.invalidateSize();
-      S.map.fitBounds(S.routeLayer.getBounds(), { padding: [60, 60], maxZoom: 12 });
+      S.map.fitBounds(S.routeBounds, { padding: [60, 60], maxZoom: 12 });
     }
   }, 100);
+}
+
+// Longitudes unwrapped, so a shape across 180 is not drawn round the world.
+function forMap(points) {
+  const out = [];
+  for (const [la, lo] of points) out.push([la, out.length ? unwrapLon(lo, out[out.length - 1][1]) : lo]);
+  return out;
+}
+
+// Published positions solid, legs over LONG_LEG_NM dashed, ends of unpublished stretches ringed (no line).
+function drawShapes(notice, hex, add) {
+  const dot = (pt, radius) => add(L.circleMarker(pt, { radius, fillColor:hex, color:'#fff', weight:1, fillOpacity:0.9 }));
+  for (const shape of notice.shapes) {
+    const pts = forMap(shape.points);
+    if (shape.type === 'AREA' && pts.length >= 3) {
+      add(L.polygon(pts, { color:hex, weight:2, fillColor:hex, fillOpacity:0.25 }));
+    } else if (shape.type === 'LINE') {
+      const { runs, longLegs } = splitLine(pts);
+      longLegs.forEach(leg => add(L.polyline(leg, { color:hex === '#f43f5e' ? '#f59e0b' : hex, weight:3, opacity:0.9, dashArray:'8 8' })));
+      runs.forEach(run => run.length > 1 ? add(L.polyline(run, { color:hex, weight:3.5, opacity:0.9 })) : dot(run[0], 3.5));
+    } else {
+      pts.forEach(pt => dot(pt, 6));
+    }
+  }
+  const ends = new Map((notice.gaps || []).flat().map(pt => [pt.join(), pt]));
+  ends.forEach(pt => add(L.circleMarker(pt, { radius:8, color:hex, weight:2.5, fillColor:'#fff', fillOpacity:0.6 })
+    .bindTooltip('Published positions end here. The next section is not published.')));
+}
+
+function drawNotice(notice, hex, add) {
+  if (notice.shapes && notice.shapes.length) {
+    drawShapes(notice, hex, add);
+    return;
+  }
+  const coords = notice.coordinates || [];
+  if (notice.geometry_type === 'LINE') {
+    const segs = notice.segments && notice.segments.length > 0
+      ? notice.segments
+      : (coords.length >= 2 ? [coords] : []);
+    segs.forEach(seg => {
+      if (seg.length >= 2) {
+        add(L.polyline(seg, { color:hex, weight:3.5, opacity:0.9 }));
+      }
+    });
+  } else if (notice.geometry_type === 'AREA') {
+    const segs = notice.segments && notice.segments.length > 0
+      ? notice.segments
+      : (coords.length >= 3 ? [coords] : []);
+    segs.forEach(seg => {
+      if (seg.length >= 3) {
+        add(L.polygon(seg, { color:hex, weight:2, fillColor:hex, fillOpacity:0.25 }));
+      } else if (seg.length > 0) {
+        seg.forEach(pt => {
+          add(L.circleMarker(pt, { radius:6, fillColor:hex, color:'#fff', weight:1, fillOpacity:0.9 }));
+        });
+      }
+    });
+  } else {
+    coords.forEach(pt => {
+      add(L.circleMarker(pt, { radius:6, fillColor:hex, color:'#fff', weight:1, fillOpacity:0.9 }));
+    });
+  }
+}
+
+/* Notice'in haritanın yan kopyasındaki eşi (180° geçen rota için). */
+function shiftNotice(n, d) {
+  const move = pts => (pts || []).map(p => [p[0], p[1] + d]);
+  return { ...n, coordinates: move(n.coordinates), segments: (n.segments || []).map(move), gaps: (n.gaps || []).map(move),
+    shapes: n.shapes && n.shapes.map(x => ({ ...x, points: move(x.points) })) };
+}
+
+function matchesStatus(n, filter) {
+  return filter === 'ALL' || (n.status || 'active') === filter.toLowerCase();
 }
 
 function renderMarkers() {
   if (S.drawnGroup) S.drawnGroup.clearLayers();
 
-  for (const r of S.results) {
-    const coords = r.notice.coordinates || [];
-    const hex = r.color === 'red' ? '#f43f5e' : '#f59e0b';
+  /* Haritada yalnız rapordaki status filtresine uyanlar: iptal notice aktif gibi görünmesin. */
+  for (const r of [...S.withdrawn, ...S.results.filter(r => matchesStatus(r.notice, S.statusFilter))]) {
+    const withdrawn = isChartWithdrawn(r.notice);
+    const hex = withdrawn ? '#64748b' : r.color === 'red' ? '#f43f5e' : '#f59e0b';
     const popupHtml = `
       <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;min-width:210px">
-        <div style="font-size:11px;font-weight:800;color:#0284c7;font-family:monospace">${r.notice.id} [${r.notice.geometry_type}]</div>
+        <div style="font-size:11px;font-weight:800;color:#0284c7;font-family:monospace">${r.notice.id} [${geometryText(r.notice)}]</div>
         <div style="font-weight:700;font-size:13px;margin:5px 0;color:#0f172a">${r.notice.title}</div>
-        <div style="font-size:12px;color:#64748b">CPA to Route: <b style="color:${hex}">${r.distance} NM</b></div>
+        ${r.distance === null ? '' : `<div style="font-size:12px;color:#64748b">CPA to Route: <b style="color:${hex}">${distanceText(r)}</b></div>`}
+        ${r.basis ? `<div style="font-size:12px;font-weight:700;color:#92400e;margin-top:4px">${BASIS_TEXT[r.basis]}</div>` : ''}
+        ${r.notice.shelf_only ? `<div style="font-size:12px;color:#475569;margin-top:4px">${SHELF_NOTE}</div>` : ''}
+        ${withdrawn ? '<div style="font-size:12px;font-weight:700;color:#475569;margin-top:4px">Cancelled - chart withdrawn. The hazard may still exist.</div>' : ''}
       </div>
     `;
-
-    if (r.notice.geometry_type === 'LINE') {
-      const segs = r.notice.segments && r.notice.segments.length > 0
-        ? r.notice.segments
-        : (coords.length >= 2 ? [coords] : []);
-      segs.forEach(seg => {
-        if (seg.length >= 2) {
-          L.polyline(seg, { color:hex, weight:3.5, opacity:0.9 })
-           .bindPopup(popupHtml).addTo(S.drawnGroup);
-        }
+    for (const n of S.routeCrosses180 ? [r.notice, shiftNotice(r.notice, -360), shiftNotice(r.notice, 360)] : [r.notice])
+      drawNotice(n, hex, layer => {
+        if (n === r.notice) layer.noticeId = n.id;
+        layer.bindPopup(popupHtml).addTo(S.drawnGroup);
       });
-    } else if (r.notice.geometry_type === 'AREA') {
-      const segs = r.notice.segments && r.notice.segments.length > 0
-        ? r.notice.segments
-        : (coords.length >= 3 ? [coords] : []);
-      segs.forEach(seg => {
-        if (seg.length >= 3) {
-          L.polygon(seg, { color:hex, weight:2, fillColor:hex, fillOpacity:0.25 })
-           .bindPopup(popupHtml).addTo(S.drawnGroup);
-        } else if (seg.length > 0) {
-          seg.forEach(pt => {
-            L.circleMarker(pt, { radius:6, fillColor:hex, color:'#fff', weight:1, fillOpacity:0.9 })
-             .bindPopup(popupHtml).addTo(S.drawnGroup);
-          });
-        }
-      });
-    } else {
-      coords.forEach(pt => {
-        L.circleMarker(pt, { radius:6, fillColor:hex, color:'#fff', weight:1, fillOpacity:0.9 })
-         .bindPopup(popupHtml).addTo(S.drawnGroup);
-      });
-    }
   }
 }
 
@@ -1066,7 +1405,15 @@ function extractCharts(txt) {
 }
 
 function renderReport() {
+  renderWithdrawn();
   filterReport();
+}
+
+/* Cancelled only because the chart was withdrawn (captain's decision 2026-12-27): whatever the filters say. */
+function renderWithdrawn() {
+  document.getElementById('rpt-withdrawn').style.display = S.withdrawn.length ? 'block' : 'none';
+  document.getElementById('rpt-withdrawn-count').textContent = S.withdrawn.length;
+  document.getElementById('rpt-withdrawn-list').innerHTML = S.withdrawn.map(noticeCard).join('');
 }
 
 function setSeverityFilter(sev) {
@@ -1084,6 +1431,7 @@ function setStatusFilter(st) {
   document.getElementById('fs-active').classList.toggle('active', st === 'ACTIVE');
   document.getElementById('fs-cancelled').classList.toggle('active', st === 'CANCELLED');
   document.getElementById('fs-all').classList.toggle('active', st === 'ALL');
+  if (S.mapReady) renderMarkers();
   filterReport();
   renderGeneralInfo(); /* E5: GENEL BİLGİ status filtresiyle senkron */
 }
@@ -1112,6 +1460,10 @@ function filterReport() {
 
   if (!S.results || !S.results.length) {
     renderGeneralInfo(); /* E5: GENEL BİLGİ rota analizinden bağımsız, her zaman görünür */
+    if (S.checked) {
+      listEl.innerHTML = `<div class="empty-box">No notices within the limits of this route${S.withdrawn.length ? ', except those cancelled with their chart (below)' : ''}.</div>`;
+      return;
+    }
     listEl.innerHTML = `
       <div class="empty-box">
         <div class="empty-icon">
@@ -1150,62 +1502,63 @@ function filterReport() {
     return;
   }
 
-  listEl.innerHTML = filtered.map((r, idx) => {
-    const n = r.notice;
-    const charts = extractCharts(n.text || '');
-    return `
-      <div class="rpt-item-card" id="card-${idx}">
-        <div class="rpt-card-main" onclick="toggleCard(${idx})">
-          <span class="item-tag tag-${r.color}">${r.color === 'red' ? 'CRITICAL (XTD)' : 'CAUTION'}</span>
-          ${statusBadge(n)}
-          <div class="item-id-wrap">
-            <div class="item-id">${n.id}</div>
-            <div class="item-geo">${n.geometry_type}</div>
-          </div>
-          <div class="item-center">
-            <div class="item-title">${n.title}</div>
-            <div class="item-region">${n.region || 'UKHO Notice'}</div>
-          </div>
-          <div class="item-dist-wrap">
-            <div class="item-dist ${r.color}">${r.distance} NM</div>
-            <div class="item-dist-lbl">CPA</div>
-          </div>
-        </div>
-
-        <div class="rpt-card-expanded">
-          <div class="info-grid">
-            <div class="info-box">
-              <div class="info-box-lbl">Affected BA Charts</div>
-              <div class="info-box-val">${charts}</div>
-            </div>
-            <div class="info-box">
-              <div class="info-box-lbl">Geometry Type</div>
-              <div class="info-box-val">${n.geometry_type} (${n.coordinates ? n.coordinates.length : 0} points)</div>
-            </div>
-            <div class="info-box">
-              <div class="info-box-lbl">Closest Point of Approach</div>
-              <div class="info-box-val" style="color:${r.color === 'red' ? 'var(--red)' : 'var(--amber)'}">${r.distance} Nautical Miles</div>
-            </div>
-          </div>
-
-          <div class="raw-text-panel">${escapeHtml(n.text || 'No text available')}</div>
-          ${sourceLine(n)}
-
-          <div class="bottom-action-bar">
-            <button class="btn-fly" onclick="locateOnMap(${idx})">
-              <svg style="width:14px;height:14px;fill:currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
-              <span>Show on Map</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
+  listEl.innerHTML = filtered.map(noticeCard).join('');
 }
 
-function toggleCard(idx) {
-  const card = document.getElementById('card-' + idx);
-  if (card) card.classList.toggle('open');
+function noticeCard(r) {
+  const n = r.notice;
+  const withdrawn = isChartWithdrawn(n);
+  const tone = withdrawn ? '' : r.color;
+  const charts = extractCharts(n.text || '');
+  return `
+    <div class="rpt-item-card">
+      <div class="rpt-card-main" onclick="this.parentElement.classList.toggle('open')">
+        ${withdrawn ? '<span class="item-tag tag-grey">CHART WITHDRAWN</span>' : `<span class="item-tag tag-${r.color}">${r.color === 'red' ? 'CRITICAL (XTD)' : 'CAUTION'}</span>`}
+        ${statusBadge(n)}
+        <div class="item-id-wrap">
+          <div class="item-id">${n.id}</div>
+          <div class="item-geo">${geometryText(n)}</div>
+        </div>
+        <div class="item-center">
+          <div class="item-title">${n.title}</div>
+          <div class="item-region">${n.region || 'UKHO Notice'}</div>
+          ${r.basis ? `<div class="item-basis">${BASIS_TEXT[r.basis]}</div>` : ''}
+          ${n.shelf_only ? `<div class="item-region">${SHELF_NOTE}</div>` : ''}
+        </div>
+        <div class="item-dist-wrap">
+          ${r.distance === null ? '' : `<div class="item-dist ${tone}">${distanceText(r)}</div>
+          <div class="item-dist-lbl">CPA</div>`}
+        </div>
+      </div>
+
+      <div class="rpt-card-expanded">
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="info-box-lbl">Affected BA Charts</div>
+            <div class="info-box-val">${charts}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-lbl">Geometry Type</div>
+            <div class="info-box-val">${geometryText(n)} (${n.coordinates ? n.coordinates.length : 0} points)</div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-lbl">Closest Point of Approach</div>
+            <div class="info-box-val" style="color:${tone ? `var(--${tone})` : 'var(--text-dim)'}">${distanceText(r)}</div>
+          </div>
+        </div>
+
+        <div class="raw-text-panel">${escapeHtml(n.text || 'No text available')}</div>
+        ${sourceLine(n)}
+
+        <div class="bottom-action-bar">
+          <button class="btn-fly" onclick="locateOnMap('${n.id}')">
+            <svg style="width:14px;height:14px;fill:currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+            <span>Show on Map</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 /* E5: GENEL BİLGİ — has_coordinates=false kayıtlarını birebir teşhir eder.
@@ -1253,8 +1606,8 @@ function renderGeneralInfo() {
   }).join('');
 }
 
-function locateOnMap(idx) {
-  const item = S.results[idx];
+function locateOnMap(id) {
+  const item = [...S.results, ...S.withdrawn].find(r => r.notice.id === id);
   if (!item || !item.notice.coordinates || !item.notice.coordinates.length) return;
   
   switchTab('map', false);
@@ -1271,7 +1624,7 @@ function locateOnMap(idx) {
 
     if (S.drawnGroup) {
       S.drawnGroup.eachLayer(layer => {
-        if (layer.getPopup && layer.getPopup() && layer.getPopup().getContent().includes(item.notice.id)) {
+        if (layer.noticeId === id) {
           layer.openPopup();
         }
       });
@@ -1284,15 +1637,23 @@ function escapeHtml(str) {
 }
 
 function exportPrintableReport() {
-  if (!S.results.length) {
-    alert('Please load a route and run analysis first.');
+  if (!S.checked) {
+    alert('Please load a route and press CHECK ROUTE first.');
     return;
   }
-  const dateStr = new Date().toUTCString();
-  const rc = S.results.filter(r => r.color === 'red').length;
-  const yc = S.results.filter(r => r.color === 'amber').length;
-  document.getElementById('print-meta').textContent = 
-    `Passage Plan Audit Date: ${dateStr} | Waypoints: ${S.waypoints.length} | Critical (XTD): ${rc} | Caution: ${yc} | Total Evaluated: ${S.results.length}`;
+  /* Kâğıtta tam liste: ekrandaki süzgeçler uyarı gizlemesin. */
+  document.getElementById('rpt-filter-input').value = '';
+  setSeverityFilter('ALL');
+  setStatusFilter('ACTIVE');
+  const active = S.results.filter(r => matchesStatus(r.notice, 'ACTIVE'));
+  const count = color => active.filter(r => r.color === color).length;
+  const lines = [
+    `Route: ${S.routeName} (${S.waypoints.length} waypoints${gcText(S.waypoints)})`,
+    `Limits: track limit (XTD) ${S.limits.xtd} NM, caution corridor ${S.limits.safetyDist} NM`,
+    `Critical (XTD): ${count('red')} | Caution: ${count('amber')} | Total: ${active.length} | Cancelled - chart withdrawn: ${S.withdrawn.length}`,
+    `Notice data: ${S.dataDate || 'date unknown'} | Printed: ${new Date().toUTCString()}`,
+  ];
+  document.getElementById('print-meta').innerHTML = lines.map(escapeHtml).join('<br>');
   window.print();
 }
 
