@@ -3,8 +3,12 @@ import io
 import re
 import json
 import glob
+import time
 import pdfplumber
 from datetime import date, datetime, timezone
+
+import inforce
+from notice_shapes import DAMAGED, extract_coordinates, normalize_text, notice_shapes
 
 PDF_DIR = "pdf_cache"
 DATA_DIR = "data"
@@ -28,20 +32,14 @@ UKHO_WEEKLY_URL = f"{UKHO_BASE}/NoticesToMariners/Weekly"
 UKHO_ANNUAL_URL = f"{UKHO_BASE}/NoticesToMariners/Annual"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 
+INFORCE_MAX_AGE_DAYS = 45  # aylik listeler 4-5 hafta arayla cikar
+
 def _get_session():
     s = requests.Session()
     s.headers.update({'User-Agent': USER_AGENT})
     return s
 
-_MONTHS = {m: i for i, m in enumerate(
-    ("january", "february", "march", "april", "may", "june", "july", "august",
-     "september", "october", "november", "december"), 1)}
-
-def _make_date(day, month, year):
-    try:
-        return date(int(year), _MONTHS[month.lower()], int(day))
-    except (KeyError, ValueError):
-        return None
+_make_date = inforce.make_date
 
 def weekly_edition(first_page_text):
     """Kapaktan (hafta no, yayin tarihi). Okunamazsa (None, None)."""
@@ -103,6 +101,87 @@ def _disk_max_week(year):
             best = max(best, int(m.group(1)))
     return best
 
+def _inforce_text_path(year, week):
+    return os.path.join(PDF_DIR, f"inforce_{year}_{week:02d}.txt")
+
+def _full_bulletin_text(content, year, week):
+    """Kapak + Section IA (varsa) metni. Tam bulten 3-5 MB oldugu icin yalniz bu metin saklanir."""
+    with pdfplumber.open(io.BytesIO(content)) as pdf:
+        pages = [pdf.pages[0].extract_text() or '']
+        wk, d = weekly_edition(pages[0])
+        if wk != week or d is None or d.year != year:
+            raise ValueError("beklenen yil/hafta degil")
+        if inforce.has_monthly_list(pages[0]):
+            for page in pdf.pages[1:]:
+                text = page.extract_text() or ''
+                if inforce.is_section_ia(text):
+                    pages.append(text)
+                elif len(pages) > 1 and re.match(r'\s*(?:IB|II)\s*\n', text):
+                    break  # sonraki bolum; arada taninmayan sayfa kalirsa sayfa numaralari eksik cikar
+    monthly = inforce.read_monthly('', pages, d)
+    if monthly and monthly.problems:
+        raise ValueError('; '.join(monthly.problems))
+    return '\f'.join(pages)
+
+def read_monthly_lists():
+    lists = []
+    for path in sorted(glob.glob(os.path.join(PDF_DIR, "inforce_*.txt"))):
+        with open(path, encoding='utf-8') as f:
+            pages = f.read().split('\f')
+        found = inforce.read_monthly(os.path.basename(path), pages, weekly_edition(pages[0])[1])
+        if found:
+            lists.append(found)
+    return lists
+
+def ensure_inforce_lists(session, pause=3, max_back=8):
+    """UKHO aylik "T&P Notices in Force" listesi: yalniz tam haftalik bultende (NNwknmYY.pdf), Section IA.
+
+    Son listeden sonraki her hafta icin bir bulten iner (haftada bir). Son listenin yerini aldigi onceki
+    liste yoksa, dogrulama icin en cok max_back hafta geriye gidilir. Hata haftalik akisi durdurmaz.
+    Doner: uyarilar.
+    """
+    weeks = sorted((int(m[1]), int(m[2])) for p in glob.glob(os.path.join(PDF_DIR, "week_*.pdf"))
+                   if (m := re.search(r'week_(\d{4})_(\d{2})\.pdf$', p)))
+    warnings, tried = [], 0
+    for back, (year, week) in enumerate(reversed(weeks)):
+        dated = {x.date: x for x in read_monthly_lists() if x.date and not x.problems}
+        newest = dated.get(max(dated, default=None))
+        path = _inforce_text_path(year, week)
+        if newest and newest.name >= os.path.basename(path) and newest.former in dated or back > max_back:
+            break
+        if os.path.exists(path):
+            with open(path, encoding='utf-8') as f:
+                pages = f.read().split('\f')
+            kept = inforce.read_monthly('', pages, weekly_edition(pages[0])[1])
+            if weekly_edition(pages[0])[0] == week and not (kept and kept.problems):
+                continue  # saglam; bozuksa yeniden indirilir
+        try:
+            if tried:
+                time.sleep(pause)
+            tried += 1
+            resp = session.post(UKHO_WEEKLY_URL, data={'year': str(year), 'week': str(week)}, timeout=30)
+            resp.raise_for_status()
+            link = _find_link_in_html(resp.text, r'\d+wknm\d+')
+            if not link:
+                raise ValueError("link bulunamadi")
+            resp = session.get(_build_full_url(link), timeout=180)
+            resp.raise_for_status()
+            text = _full_bulletin_text(resp.content, year, week)
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(text)
+        except Exception as e:
+            warnings.append(f"Full bulletin {week:02d}/{year % 100} not read ({e}); it may contain a newer in-force list")
+    print(f"[S5] Tam bulten: {tried} denendi, {len(warnings)} alinamadi.")
+    return warnings
+
+
+SITE_NOT_READ = "UKHO's site could not be read; newer bulletins may be missing"
+
+
+def _not_downloaded(week, year):
+    return f"Weekly bulletin {week:02d}/{year % 100:02d} could not be downloaded; its notices and cancellations are missing"
+
+
 def ensure_pdfs_cached(year=None, target_week=None, backfill_years=()):
     """Weekly (week_YYYY_WW.pdf) + annual (annual_tp_YYYY.pdf) indirme katmani.
 
@@ -123,12 +202,15 @@ def ensure_pdfs_cached(year=None, target_week=None, backfill_years=()):
     backfill_years = tuple(y for y in (backfill_years or ()) if isinstance(y, int) and 2000 <= y <= year - 1 and y != year)
     if not _HAS_NET_LIB:
         print("[S6] requests/bs4 yok (dry-run): indirme atlandi, cache ile devam.")
-        return {"downloaded": [], "skipped_cache": [], "dry_run": True}
+        return {"downloaded": [], "skipped_cache": [], "dry_run": True, "warnings": [SITE_NOT_READ]}
     session = _get_session()
+    warnings = []  # ekranda gosterilir: eksik bulten sessiz kalmaz
     # Hedef hafta: UKHO sayfasindaki hdnWeek/hdnYear, ulasilamazsa diskteki max hafta
     if target_week is None:
         try:
-            html = session.get(UKHO_WEEKLY_URL, timeout=15).text
+            resp = session.get(UKHO_WEEKLY_URL, timeout=15)
+            resp.raise_for_status()
+            html = resp.text
             wk = re.search(r'hdnWeek.*?value="(\d+)"', html)
             yr = re.search(r'hdnYear.*?value="(\d+)"', html)
             if yr:
@@ -137,9 +219,11 @@ def ensure_pdfs_cached(year=None, target_week=None, backfill_years=()):
                 if target_week is None and not backfill_years and year == datetime.now(timezone.utc).year:
                     year = site_year
             target_week = int(wk.group(1)) if wk else _disk_max_week(year)
+            if not wk:
+                warnings.append(SITE_NOT_READ)
         except Exception as e:
             print(f"[S6] UKHO'ya ulasilamadi ({e}) (dry-run): indirme atlandi, cache ile devam.")
-            return {"downloaded": [], "skipped_cache": [], "dry_run": True}
+            return {"downloaded": [], "skipped_cache": [], "dry_run": True, "warnings": [SITE_NOT_READ]}
     if not target_week:
         target_week = _disk_max_week(year)
     # Yil -> hedef hafta: ana yil dinamik, gecmis yillar tam set (52).
@@ -187,6 +271,8 @@ def ensure_pdfs_cached(year=None, target_week=None, backfill_years=()):
                     link = _find_link_in_html(resp.text, r'snii')
                     if not link:
                         print(f"[S6] Hafta {week}/{y}: link bulunamadi, atlandi.")
+                        if week < 53 or date(y, 12, 28).isocalendar()[1] == 53:  # her yilda 53. hafta yoktur
+                            warnings.append(_not_downloaded(week, y))
                         continue
                     _, is_new = _download_pdf_cached(
                         session, _build_full_url(link), cache_name,
@@ -194,10 +280,13 @@ def ensure_pdfs_cached(year=None, target_week=None, backfill_years=()):
                     (downloaded if is_new else skipped).append(cache_name)
                 except Exception as e:
                     print(f"[S6] Hafta {week}/{y} indirilemedi ({e}), cache ile devam.")
+                    warnings.append(_not_downloaded(week, y))
     except Exception as e:
         print(f"[S6] Indirme katmani hatasi ({e}): mevcut cache ile devam.")
+        warnings.append(SITE_NOT_READ)
     print(f"[S6] Indirme ozeti: {len(downloaded)} yeni, {len(skipped)} cache'ten.")
-    return {"downloaded": downloaded, "skipped_cache": skipped, "dry_run": False}
+    return {"downloaded": downloaded, "skipped_cache": skipped, "dry_run": False,
+            "warnings": warnings + ensure_inforce_lists(session)}
 
 
 # --- Devir-2/v2: yabanci-otorite atif eslemesi (karsilastirma yardimcisi, JSON'a YAZMAZ) ---
@@ -260,59 +349,6 @@ def build_source_citation_map(notices):
                     except (ValueError, IndexError):
                         pass
     return mapping
-
-def normalize_text(txt):
-    if not txt:
-        return ""
-    txt = re.sub(r"[\'´`’]\s*[·•\.]", ".", txt)
-    txt = txt.replace('´', "'").replace('`', "'").replace('’', "'")
-    txt = txt.replace('·', '.').replace('•', '.')
-    txt = txt.replace('”', '"').replace('“', '"')
-    
-    # 1. Satır kırılmasında rakam bölünmesini onar: örn '5° 5\n5´·79W' -> '5° 55.79W'
-    txt = re.sub(r'(\d+°\s*\d+)\s*\n\s*(\d+[\'\.]\d+[EWNS]\b)', r'\1\2', txt)
-    
-    # 2. Araya giren kelimeler (Pillar, Buoy vb.) ve satır kırılmasını onar:
-    txt = re.sub(r'(\d{1,3}\s*°\s*\d+)\s*\n\s*(?:[A-Za-z\s]+)?\s*(\d+[\'\.]\d+[EWNS]\b)', r'\1\2', txt)
-    
-    # Ondalık kısmı alt satıra düşen boylam: '74° 07.\n57E' -> '74° 07.57E' (araya tablo kelimesi girebilir)
-    txt = re.sub(r'(\d{1,3}\s*°\s*\d{1,2}\.)[ \t]*\n\s*(?:[A-Za-z]+\s+)?(\d{1,3}\s*[NSEW]\b)', r'\1\2', txt)
-
-    # 3. Yön harfi eksikliği onarımı (örn '20° 57.670. has been' -> '20° 57.670E. has been')
-    txt = re.sub(r'([NS]\b[\s\.,]+\d{1,3}\s*°\s*\d+(?:\.\d+)?(?:[\'\.]\d+)?)\s*[\.](?=\s+[a-z])', r'\1E.', txt)
-    
-    return txt
-
-def parse_coord(lat_d, lat_m, lat_s, lat_dir, lon_d, lon_m, lon_s, lon_dir):
-    try:
-        la = float(lat_d) + (float(lat_m if lat_m else 0) / 60.0) + (float(lat_s if lat_s else 0) / 3600.0)
-        lo = float(lon_d) + (float(lon_m if lon_m else 0) / 60.0) + (float(lon_s if lon_s else 0) / 3600.0)
-        if lat_dir.upper() == 'S': la = -la
-        if lon_dir.upper() == 'W': lo = -lo
-        
-        if -90 <= la <= 90 and -180 <= lo <= 180:
-            return [round(la, 6), round(lo, 6)]
-    except Exception:
-        pass
-    return None
-
-def extract_coordinates(text):
-    clean = normalize_text(text)
-    coords = []
-    
-    # Doğrudan UKHO Standart Enlem / Boylam Deseni
-    pattern = re.compile(
-        r'(\d{1,2})\s*°\s*(\d{1,2}(?:\.\d+)?)?\s*\'?\s*(?:(\d{1,2}(?:\.\d+)?)\s*["”])?\s*([NS])\b[\s\.,]*'
-        r'(\d{1,3})\s*°\s*(\d{1,2}(?:\.\d+)?)?\s*\'?\s*(?:(\d{1,2}(?:\.\d+)?)\s*["”])?\s*([EW])\b',
-        re.IGNORECASE
-    )
-    
-    for m in pattern.findall(clean):
-        c = parse_coord(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7])
-        if c and c not in coords:
-            coords.append(c)
-            
-    return coords
 
 def coord_distance_nm(c1, c2):
     """İki koordinat arasındaki yaklaşık mesafe (deniz mili)."""
@@ -539,18 +575,8 @@ def apply_bulletin_cancellations(notices, found, today):
                 n["cancel_reason"] = "chart-withdrawn"
     return changed
 
-# K10 + S10(b) + S11/KAPTAN 2026-11-24 (yil filtresi): in-force numerical index dali.
-# Liste SADECE annual/aylik IA PDF'indeki "NUMERICAL INDEX OF NOTICES IN FORCE ON
-# <tarih>" baslikli sayfalardadir; haftalik PDF'lerde yoktur. Tarih PDF ic
-# basligindan alinir, dosya adindan degil. S11: liste yilindan yeniler muaf.
-_INFORCE_TITLE_RX = re.compile(
-    r'NUMERICAL INDEX OF NOTICES IN FORCE ON\s+'
-    r'(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\s+(\d{4})',
-    re.IGNORECASE)
-_INFORCE_ENTRY_RX = re.compile(r'(\d{1,4})\(([TP])\)/(\d{2})\s+2\.\d+')
-
-def _norm_inforce_id(num, ntype, yy):
-    return f"{int(num)}({ntype.upper()})/{yy}"
+# In-force listesi (okuma ve dogrulama: inforce.py).
+_INFORCE_TITLE_RX = inforce._ANNUAL_TITLE
 
 def _norm_notice_id(nid):
     m = re.match(r'(\d+)\(([TPtp])\)/(\d{2,4})', nid or '')
@@ -558,23 +584,25 @@ def _norm_notice_id(nid):
         return nid
     return f"{int(m.group(1))}({m.group(2).upper()})/{m.group(3)[-2:]}"
 
-def apply_inforce(notices, published, inforce_ids, list_date):
+def apply_inforce(notices, published, inforce_ids, list_date, covers=None, withdrawn=()):
     """Listede olmayan aktif kayitlari dusurur; (dusen, muaf) dondurur.
 
-    K10 + S11 (kaptan onayli): listeden YENI kayitlar muaftir. Yil yerine yayin
-    tarihi kullanilir: Aralik ortasi listesi, ayni yilin son haftalarini iceremez.
-    Yayin tarihi bilinmeyen kayit tutucu davranisla aktif kalir.
+    covers: listenin kapsadigi son bultenin kapak tarihi. Daha sonra yayimlanan veya yayin tarihi
+    bilinmeyen kayit aktif kalir. withdrawn: listenin kapsadigi bultenlerde yalniz chart birakildigi icin
+    iptal edilenler (kapak tarihi henuz gelmemis olabilir).
     """
     dropped = exempt = 0
     for n in notices:
         if n.get("status") != "active":
             continue
         d = published.get(n["id"])
-        if d is None or d > list_date:
+        if d is None or d > (covers or list_date):
             exempt += 1
         elif _norm_notice_id(n["id"]) not in inforce_ids:
             n["status"] = "cancelled"
-            n["cancelled_by"] = f"in-force {list_date.day} {list_date.strftime('%B').upper()} {list_date.year}"
+            n["cancelled_by"] = f"Not in UKHO in-force list of {list_date.day} {list_date.strftime('%B')} {list_date.year}"
+            if _norm_notice_id(n["id"]) in withdrawn:
+                n["cancel_reason"] = "chart-withdrawn"
             dropped += 1
     return dropped, exempt
 
@@ -594,18 +622,67 @@ def is_valid_page(pdf_path, text):
         return True
     return True
 
-def process_pdfs(run_download=True):
+def add_shapes(notices):
+    """Her ilanin sekilleri, metnindeki cumlelerden (alanlar: .claude/shared-memory/veri-sozlesmesi.md)."""
+    def charts(n):
+        m = re.search(r'Chart(?:s|\(s\))?\s+affected([\s\S]*?)(?:\n2\.\d|\nW+k|$)', n["text"], re.I)
+        listed = re.split(r'\s[-–—]\s|[\n—]', re.sub(r'\([^)]*\)', '', m[1])) if m else []
+        return {c.strip() for c in listed if re.search(r'\d', c)}
+
+    for n in notices:
+        parsed = notice_shapes(n["title"], n["text"])
+        if DAMAGED in parsed["check"]:
+            # Yon harfi basilmamis boylam: harf uydurulmaz, ayni haritayi kullanan ilanlarin yerine bakilir.
+            own = charts(n)
+            near = [c for m in notices if m is not n and own & charts(m) for c in m["coordinates"]]
+            parsed = notice_shapes(n["title"], n["text"], near)
+            for c in extract_coordinates(n["text"], near):
+                if c not in n["coordinates"]:
+                    n["coordinates"].append(c)
+            n["has_coordinates"] = bool(n["coordinates"])
+            if n["coordinates"] and n["center_lat"] is None:
+                n["center_lat"], n["center_lon"] = n["coordinates"][0]
+        for key in ("shapes", "gaps", "shelf_only", "check", "prohibited"):
+            if parsed[key]:
+                n[key] = parsed[key]
+
+
+def _replace_broken(paths):
+    """Bozuk PDF'leri yeniden indirir; inmezse eskisi yerinde kalir."""
+    for p in paths:
+        os.replace(p, p + ".broken")
+    ensure_pdfs_cached()
+    for p in paths:
+        if os.path.exists(p):
+            os.remove(p + ".broken")
+        else:
+            os.replace(p + ".broken", p)
+
+def _known_ids():
+    """Eldeki veri dosyasindaki notice numaralari."""
+    try:
+        with open(JSON_PATH, encoding="utf-8") as f:
+            return {n["id"] for n in json.load(f)["notices"]}
+    except FileNotFoundError:
+        return set()
+
+def process_pdfs(run_download=True, repair=True):
+    """Veri dosyasini yazar. Bir PDF okunamiyorsa veya eldeki bir notice kayboluyorsa hicbir sey yazmaz, hata ile biter:
+    eski veri, eksik veriden iyidir. (Iptal edilen notice'ler veride kalir, sayi azalmaz.)"""
     os.makedirs(DATA_DIR, exist_ok=True)
+    warnings, broken = [], {}
     if run_download:
-        ensure_pdfs_cached()  # S6: once indir/depola, sonra mevcut parse akisi
+        warnings += ensure_pdfs_cached().get("warnings", [])  # S6: once indir/depola, sonra mevcut parse akisi
     pdf_files = sorted(glob.glob(os.path.join(PDF_DIR, "*.pdf")))
     
     notices = []
     seen_ids = {}  # id -> index in notices list
     source_pdf = {}  # id -> ilk goruldugu PDF
-    published = {}   # id -> yayin tarihi (haftalik kapak / annual liste tarihi)
+    published = {}   # id -> annual liste tarihi (haftalikta basilmadiysa)
+    bulletin_ids = {}  # id -> basildigi ilk haftaligin kapak tarihi (sonradan annual'da yeniden basilsa da)
     bulletin_cancels = []  # (id, tur, yururluk tarihi, kaynak)
-    inforce_lists = {}  # liste tarihi -> id kumesi
+    inforce_lists = read_monthly_lists()
+    newest_weekly = None  # (kapak tarihi, hafta no): okunan en yeni haftalik bulten
 
     # Satır başında başlayan gerçek T&P başlık deseni (Örn: 52(T)/26 IRELAND - East Coast - Buoy.)
     header_pattern = re.compile(r'(?m)^(\d{1,5})\(([TP])\)/(\d{2,4})\s+(.+)$')
@@ -615,23 +692,29 @@ def process_pdfs(run_download=True):
     for pdf_path in pdf_files:
         try:
             with pdfplumber.open(pdf_path) as pdf:
+                if not pdf.pages:  # yarim dosya hata vermeden "0 sayfa" diye acilir
+                    raise ValueError("no pages")
                 pdf_date = None
+                annual_pages, annual_ids = [], []
                 if "week_" in pdf_path:
                     week_no, pdf_date = weekly_edition(pdf.pages[0].extract_text())
+                    if pdf_date is None:
+                        raise ValueError("cover not readable")
+                    if pdf_date and (newest_weekly is None or (pdf_date, week_no) > newest_weekly):
+                        newest_weekly = (pdf_date, week_no)
                 for page in pdf.pages:
                     raw_text = page.extract_text() or ""
+                    raw_text = re.sub(r'(?m)^C\s+hart(s?\s+affected)', r'Chart\1', raw_text)  # genis basilmis C harfi
                     if "week_" in pdf_path and pdf_date:
                         labels = {"withdrawal": "chart withdrawn", "edition": "New Edition", "notice": "NtM"}
                         for ref, kind, effective in bulletin_cancellations(raw_text, pdf_date):
                             bulletin_cancels.append(
                                 (ref, kind, effective, f"{labels[kind]}, Wk {week_no:02d}/{pdf_date.year % 100}"))
-                    if "annual" in pdf_path and "NUMERICAL INDEX OF NOTICES IN FORCE" in raw_text:
+                    if "annual" in pdf_path:
+                        annual_pages.append(raw_text)
                         mt = _INFORCE_TITLE_RX.search(re.sub(r'\s+', ' ', raw_text))
                         if mt and pdf_date is None:
                             pdf_date = _make_date(*mt.groups())
-                        if pdf_date:
-                            inforce_lists.setdefault(pdf_date, set()).update(
-                                _norm_inforce_id(*e) for e in _INFORCE_ENTRY_RX.findall(raw_text))
                     if not is_valid_page(pdf_path, raw_text):
                         continue
                         
@@ -650,7 +733,10 @@ def process_pdfs(run_download=True):
                         yr = m.group(3)
                         subject = m.group(4).strip()
                         notice_id = f"{num}({ntype})/{yr}"
-                        is_continued = "(continued)" in subject.lower()
+                        if "week_" in pdf_path:
+                            bulletin_ids.setdefault(_norm_notice_id(notice_id), pdf_date)
+                        elif "annual" in pdf_path:
+                            annual_ids.append(_norm_notice_id(notice_id))
                         
                         if notice_id in seen_ids:
                             # Baska PDF'teki tekrar basim (or. yeni annual) ayni ilandir, birlestirilmez.
@@ -712,16 +798,43 @@ def process_pdfs(run_download=True):
                         source_pdf[notice_id] = pdf_path
                         published[notice_id] = pdf_date
                         notices.append(notice_obj)
+                if "annual" in pdf_path:
+                    annual_list = inforce.read_annual(os.path.basename(pdf_path), annual_pages, annual_ids)
+                    if annual_list:
+                        inforce_lists.append(annual_list)
         except Exception as e:
-            print(f"UYARI: {pdf_path} tam okunamadi: {e}")
+            broken[pdf_path] = e
+            continue
 
-    # K10 in-force dusurme: SADECE en yeni liste kullanilir. Eski listeyle birlestirmek,
-    # aradan gecen yilda dusen ilanlari aktif gosterirdi.
-    inforce_date = max(inforce_lists) if inforce_lists else None
-    inforce_ids = inforce_lists.get(inforce_date, set())
-    n_inforce_drop = n_inforce_exempt = 0
-    if inforce_date:
-        n_inforce_drop, n_inforce_exempt = apply_inforce(notices, published, inforce_ids, inforce_date)
+    if broken and run_download and repair:
+        print(f"UYARI: okunamadi, yeniden indiriliyor: {', '.join(broken)}")
+        _replace_broken(broken)
+        return process_pdfs(run_download, repair=False)
+    if broken:
+        raise SystemExit("::error::Data not written, unreadable PDF: " + "; ".join(f"{p} ({e})" for p, e in broken.items()))
+    lost = _known_ids() - set(seen_ids)
+    if lost:
+        raise SystemExit(f"::error::Data not written: {len(lost)} notices of the present data were not found again, "
+                         f"for example {', '.join(sorted(lost)[:5])}. Check pdf_cache.")
+
+    # Yururlukteki T&P'ler: en yeni, eksiksizligi kanitlanmis tek liste (annual veya aylik).
+    current, rejected = inforce.choose(inforce_lists, bulletin_ids)
+    warnings += rejected
+    published = {n["id"]: bulletin_ids.get(_norm_notice_id(n["id"]), published.get(n["id"])) for n in notices}
+    if current is None:
+        warnings.append("No complete in-force list: notices that are no longer in force may be shown")
+    else:
+        if newest_weekly and (newest_weekly[0] - current.date).days > INFORCE_MAX_AGE_DAYS:
+            warnings.append(f"The in-force list in use is old ({current.date}); UKHO publishes one each month")
+        unknown = current.ids - {_norm_notice_id(n["id"]) for n in notices}
+        if unknown:
+            warnings.append(f"{len(unknown)} notices of the in-force list are not in the data: {', '.join(sorted(unknown)[:10])}")
+
+    # Liste, kapsadigi bultenlerdeki iptal cumlelerinden ustundur: listede olan notice yururluktedir.
+    def overruled(ref, when):
+        return current is not None and ref in current.ids and when is not None and when <= current.covers
+    kept = {c[0] for c in bulletin_cancels if overruled(c[0], c[2])}
+    bulletin_cancels = [c for c in bulletin_cancels if not overruled(c[0], c[2])]
 
     # DURUM 1 cozumu (2. tur): cancels referansi JSON'da mevcutsa o kayit
     # status:"cancelled" + cancelled_by:"<bu notice id>" olur. (K2/S1 + S9)
@@ -729,28 +842,43 @@ def process_pdfs(run_download=True):
     for n in notices:
         for ref in n.get("cancels", []):
             tgt = by_id.get(ref)
-            if tgt is not None and tgt.get("cancelled_by") != "self":
+            if overruled(ref, published[n["id"]]):
+                kept.add(ref)
+            elif tgt is not None and tgt.get("cancelled_by") != "self":
                 tgt["status"] = "cancelled"
                 tgt["cancelled_by"] = n["id"]
+    if kept:
+        warnings.append(f"Kept, on the in-force list although a bulletin cancels them: {', '.join(sorted(kept))}")
 
     # Son sozu T&P'nin kendi iptal zinciri soyler (hangi notice'in yeniledigi bilgisi korunur).
     n_bulletin = apply_bulletin_cancellations(notices, bulletin_cancels, datetime.now(timezone.utc).date())
     print(f"Bultenlerdeki diger iptaller: {n_bulletin}")
 
-    # Kablo/boru hatti geometrisi (kablo-kurallari.md, kaptan onayi 2026-12-27). None: eski geometri kalir.
-    from cable_shapes import cable_shapes
-    for n in notices:
-        parsed = cable_shapes(n["title"], n["text"])
-        if parsed:
-            n["shapes"], n["gaps"] = parsed["shapes"], parsed["gaps"]
-            if parsed["shelf_only"]:
-                n["shelf_only"] = True  # yalniz 200 m'den sig kisim yayimlanmis: notta yazilir
+    # Liste en son uygulanir: once bilinen iptal nedeni (yenileyen notice, chart withdrawn) yazilmis olsun.
+    n_inforce_drop = n_inforce_exempt = 0
+    if current:
+        kinds = {}
+        for ref, kind, effective, _ in bulletin_cancels:
+            if effective and effective <= current.covers:
+                kinds.setdefault(ref, set()).add(kind)
+        withdrawn = {ref for ref, k in kinds.items() if k == {'withdrawal'}}
+        n_inforce_drop, n_inforce_exempt = apply_inforce(
+            notices, published, current.ids, current.date, current.covers, withdrawn)
+
+    add_shapes(notices)
 
     result = {
         "last_updated": datetime.now(timezone.utc).isoformat(),
         "total_notices": len(notices),
         "notices": notices
     }
+    if newest_weekly:  # istege bagli alan: eski veri dosyalarinda yoktur
+        d, week = newest_weekly
+        result = {"last_updated": result["last_updated"], "latest_bulletin": f"{week:02d}/{d.year % 100:02d}", **result}
+
+    # Istege bagli alanlar: listenin tarihi; ekranda gosterilmesi gereken sorunlar.
+    result = {**({"in_force_list_date": current.date.isoformat()} if current else {}),
+              **({"data_warnings": warnings} if warnings else {}), **result}
 
     with open(JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
@@ -763,8 +891,10 @@ def process_pdfs(run_download=True):
     n_can = sum(1 for n in notices if n.get('status') == 'cancelled')
     n_cancels = sum(1 for n in notices if n.get('cancels'))
     print(f"Aktif: {n_act} / Iptal: {n_can} / cancels dolu: {n_cancels}")
-    if inforce_date:
-        print(f"In-force ({inforce_date}): listede {len(inforce_ids)}, dusen: {n_inforce_drop}, muaf: {n_inforce_exempt}")
+    if current:
+        print(f"In-force ({current.date}, {current.name}): listede {len(current.ids)}, dusen: {n_inforce_drop}, muaf: {n_inforce_exempt}")
+    for w in warnings:
+        print(f"::warning::{w}")  # GitHub Actions bunu isin ozetinde sari uyari olarak gosterir
 
 if __name__ == "__main__":
     process_pdfs()

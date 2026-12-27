@@ -18,7 +18,7 @@ class YearRollover(unittest.TestCase):
                "6000(T)/26": date(2026, 12, 24), "5(T)/27": date(2027, 1, 7)}
         self.assertEqual(s.apply_inforce(ns, pub, {"200(T)/26"}, self.LIST), (1, 3))
         self.assertEqual([n["status"] for n in ns], ["cancelled", "active", "active", "active", "active"])
-        self.assertEqual(ns[0]["cancelled_by"], "in-force 18 DECEMBER 2026")
+        self.assertEqual(ns[0]["cancelled_by"], "Not in UKHO in-force list of 18 December 2026")
 
     def test_weekly_cover(self):
         self.assertEqual(s.weekly_edition("(1 Notice per Page)\nWeekly Edition 53\n31 December 2026\nCONTENTS"),

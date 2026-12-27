@@ -1,0 +1,42 @@
+Notices
+027--122/27
+ADMIRALTY
+NOTICES TO MARINERS
+Weekly Edition 01
+07 January 2027
+(Published on the ADMIRALTY website 24 December 2026)
+CONTENTS
+I ExplanatoryNotes.PublicationsList
+II ADMIRALTYNoticestoMariners.UpdatestoStandardNauticalCharts
+III ReprintsofNAVAREAINavigationalWarnings
+IV UpdatestoADMIRALTYSailingDirections
+V UpdatestoADMIRALTYListofLightsandFogSignals
+VI UpdatestoADMIRALTYListofRadioSignals
+VII UpdatestoMiscellaneousADMIRALTYNauticalPublications
+VIII UpdatestoADMIRALTYDigitalServices
+For information on how to update your ADMIRALTY products using ADMIRALTY Notices to
+Mariners,pleaserefertoNP294HowtoKeepYourADMIRALTYProductsUp--to--Date.
+MarinersarerequestedtoinformtheUKHOimmediatelyofthediscoveryofneworsuspected
+dangerstonavigation,observedchangestonavigationalaidsandofshortcomingsinbothpaper
+anddigitalADMIRALTYChartsorPublications.
+TheHydrographicNoteForm(H102)shouldbeusedtoforwardthisinformationandtoreportany
+ENCdisplayissues.
+H102AshouldbeusedforreportingchangestoPortInformation.
+H102BshouldbeusedforreportingGPS/ChartDatumobservations.
+CopiesoftheseformscanbefoundatthebackofthisbulletinandontheUKHOwebsite.
+Thefollowingcommunicationfacilitiesareavailable:
+NMsonADMIRALTYwebsite: Web: admiralty.co.uk/msi
+SearchableNoticestoMariners: Web: https://nmwebsearch.ukho.gov.uk/
+Urgentnavigationalinformation: e--mail: navwarnings@ukho.gov.uk
+Phone: +44(0)1823353448
++44(0)7989398345
+Fax: +44(0)1823322352
+H102forms e--mail: sdr@ukho.gov.uk
+(seebackpagesofthisWeeklyEdition) Post: UKHO,AdmiraltyWay,Taunton,
+Somerset,TA12DN,UK
+Allotherenquiries/information e--mail: customerservices@ukho.gov.uk
+Phone: +44(0)1823484444(24/7)
+CrownCopyright2026.AllrightsReserved.PermissionisnotrequiredtomakeanalogueorPDFcopies
+oftheseNotices,butsuchcopiesmaynotbesoldwithoutthepermissionoftheUKHO.Forpermissionto
+sell copies of the Notices or to make (non--PDF) digital copies please email
+intellectual.property@ukho.gov.uk

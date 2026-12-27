@@ -1,16 +1,29 @@
-"""python -m unittest test_cable_shapes    (texts at the end are the published notices)"""
+"""python -m unittest test_notice_shapes    (texts at the end are the published notices)"""
 import unittest
 
-from cable_shapes import cable_shapes
+from notice_shapes import DAMAGED, extract_coordinates, notice_shapes
+
+A, B, C, D = "57° 41´·00N., 2° 37´·00W.", "57° 42´·00N., 2° 37´·00W.", "57° 42´·00N., 2° 35´·00W.", "57° 41´·00N., 2° 35´·00W."
+FOUR = '\n'.join((A, B, C, D))
 
 
 def read(notice_id):
     text = NOTICES[notice_id].strip()
-    return cable_shapes(text.split('\n')[0], text)
+    return notice_shapes(text.split('\n')[0], text)
+
+
+def told(body, title='SCOTLAND - East Coast - Works.'):
+    return notice_shapes(title, f'1(T)/26 {title}\nSource: UKHO\n{body}\n(WGS84 DATUM)\nChart affected - 1409')
 
 
 def outline(result):
     return ' '.join(s['type'][0] + str(len(s['points'])) for s in result['shapes'])
+
+
+def summary(result):
+    """"P2 removed": kind, number of positions, everything else that is not the positions"""
+    return [' '.join([s['type'][0] + str(len(s['points']))] + [
+        str(v) if k == 'status' else f'{k}={v}' for k, v in s.items() if k not in ('type', 'points')]) for s in result['shapes']]
 
 
 class Shapes(unittest.TestCase):
@@ -43,12 +56,12 @@ class Shapes(unittest.TestCase):
         self.assertEqual(read('5898(P)/26')['shapes'][0]['width_nm'], 0.27)  # 500m either side
         self.assertNotIn('width_nm', read('4534(P)/25')['shapes'][0])
 
-    def test_not_understood_is_left_alone(self):
-        self.assertIsNone(read('3559(P)/17'))
-        self.assertIsNone(cable_shapes('ITALY - Buoy.', NOTICES['4534(P)/25']))
-        self.assertIsNone(cable_shapes('Submarine cable.', '1(P)/26 X - Submarine cable.\n1. No positions.'))
+    def test_a_place_name_instead_of_a_position(self):
+        self.assertEqual(summary(read('3559(P)/17')), ['L2 approximate=True', 'P1'])
+
+    def test_unread_position_is_reported(self):
         unread = NOTICES['4534(P)/25'].replace('10° 53´·91N., 74° 23´·68E.', '10° 53´·91N., 74° 23´·68')
-        self.assertIsNone(cable_shapes('INDIA - Submarine cable.', unread))
+        self.assertIn(DAMAGED, notice_shapes('INDIA - Submarine cable.', unread)['check'])
 
 
 class Gaps(unittest.TestCase):
@@ -80,6 +93,207 @@ class Gaps(unittest.TestCase):
 
     def test_one_cable_in_parts_that_do_not_touch(self):
         self.assertEqual(len(read('1822(P)/25')['gaps']), 3)  # order unknown: every two parts
+
+
+class Positions(unittest.TestCase):
+    def test_cut_by_the_end_of_a_line(self):
+        for text, expected in (
+            ("55° 1´·50N., 5° 5\n5´·79W", [[55.025, -5.929833]]),
+            ("12° 10´·00N., 74° 07´·\n57E.", [[12.166667, 74.126167]]),
+        ):
+            self.assertEqual(extract_coordinates(text), expected)
+
+    def test_direction_letter_is_never_made_up(self):
+        lone = "1. A buoy in position 56° 32´·02N., 20° 57´·670. has been temporarily removed."
+        result = told(lone)
+        self.assertEqual((result['shapes'], result['check']), ([], [DAMAGED]))
+        # Another notice on the same chart shows on which side of Greenwich the chart lies.
+        near = notice_shapes('LATVIA - Buoy.', '1(T)/26 LATVIA - Buoy.\n' + lone, [[56.5, 21.0]])
+        self.assertEqual(near['shapes'], [{'type': 'POINT', 'points': [[56.533667, 20.961167]], 'status': 'removed'}])
+        self.assertEqual(near['check'], [DAMAGED])
+
+
+    def test_look_alike_signs(self):
+        for degree, minute in (("º", "´"), ("˚", "′"), ("°", "ʹ"), ("∘", "‘")):
+            text = "In position 57° 41´·50N., 2° 37´·00W.".replace("°", degree).replace("´", minute)
+            self.assertEqual(extract_coordinates(text), [[57.691667, -2.616667]])
+
+    def test_impossible_or_incomplete_position_is_reported(self):
+        for text in ("57° 41´·00N., 2° 75´·00W.", "57° 75´·00N., 2° 15´·00W.", "95° 41´·00N., 2° 15´·00W.", "57° 41´·00N., 182° 15´·00W.",
+                     "57° 41´·00N., 1002° 15´·00W.", "57° 41´ 75\"N., 2° 15´ 10\"W.", "57* 41´·00N., 2* 15´·00W.", "57 41´·00N., 2 15´·00W.",
+                     "57° 41´ 10\"N., 2° 15´ 1\nlight buoy\n0\"W.", "57° 41´ 10\", 2° 15´ 10\"W.", "57° 41´ 10\"N., 2° 15´ 10\""):
+            with self.subTest(text):
+                self.assertEqual(extract_coordinates(text), [])
+                self.assertIn(DAMAGED, told(f"1. A buoy exists in position {text}")['check'])
+        self.assertIn(DAMAGED, told("1. A buoy exists in position 57° 4´·00N., 2° 15´·00W.")['check'])  # one digit lost?
+
+    def test_a_bearing_is_not_a_position(self):
+        self.assertEqual(told(f"1. A light, sector 090° - 180°, in line 320°36´ with the church, exists in position {A}")['check'], [])
+
+
+class Sentences(unittest.TestCase):
+    """Wording of published notices, positions shortened."""
+
+    def check(self, expected, body, doubt=(), title='SCOTLAND - East Coast - Works.'):
+        with self.subTest(body[:70]):
+            result = told(body, title)
+            self.assertEqual(summary(result), expected)
+            self.assertEqual(result['check'], list(doubt))
+            self.assertEqual({tuple(p) for s in result['shapes'] for p in s['points']}, set(map(tuple, extract_coordinates(body))))
+
+    def test_every_sentence_decides_for_its_own_list(self):
+        self.check(['A4', 'L2', 'P2'], f"1. Works are taking place within an area bounded by the following positions:\n{FOUR}\n"
+                   f"2. A jetty has been established, joining the following positions:\n{A}\n{B}\n"
+                   f"3. Wrecks exist in the following positions:\n{C}\n{D}")
+
+    def test_sentence_broken_over_lines(self):
+        self.check(['A4'], f"1. Works are taking place within an area bounded\nby the\nfollowing positions:\n{FOUR}")
+        self.check(['P4 removed'], f"1. The following light-buoys have been temporarily\nwithdrawn:\nDesignation Position\n1 {A}\n2 {B}\n3 {C}\n4 {D}")
+
+    def test_and(self):
+        self.check(['A4', 'A3'], f"1. Areas have been established, bounded by the following positions:\n{FOUR}\n2. and\n{A}\n{B}\n{C}")
+        self.check(['A5'], f"1. Works are taking place within an area bounded by the following positions:\n{A}\n{B}\n{C}\nand\n{D}\n57° 40´·50N., 2° 36´·00W.",
+                   ['parts of one outline joined'])
+
+    def test_circles(self):
+        for expected, body in (
+            ('C1 radius_nm=0.54', f"1. A safety zone of 1000m has been established, centred on position {A}"),
+            ('C2 radius_nm=1.0', f"1. Restricted areas have been established within a distance of 1 nautical mile of the following positions:\n{A}\n{B}"),
+            ('C1 radius_nm=0.2469', f"1. A dangerous wreck exists in position {A}\n2. A circular safety zone, radius 500 yards, has been established, centred on the wreck."),
+            ('C1 radius_nm=0.5', f"1. A circular anchorage area, diameter 1NM, has been established, centred on position {A}"),
+            ('C1 radius_nm=0.2', f"1. A circular restricted area, radius 2 cables, has been established centred on {A}"),
+            ('C1 radius_nm=1.5 advice_nm=2.5', f"1. Eight special light buoys exist within 1·5M radius of {A} 2·5M clearance requested."),
+            ('C1 radius_nm=0.54', f"1. Exercises are taking place in the vicinity of position {A}\n2. Mariners are required to maintain a minimum passing distance of 1,000m."),
+        ):
+            self.check([expected], body)
+
+    def test_two_circles_round_one_position(self):
+        self.check(['C1 radius_nm=0.027', 'C1 radius_nm=0.054'], f"1. A prohibited area has been established, radius 50m, centred on {A}\n"
+                   "2. Navigation, transit, the mooring of any unit and generally, any activity will be prohibited of a distance of 100m.")
+
+    def test_radius_in_the_table(self):
+        self.check(['C1 radius_nm=0.027', 'C1 radius_nm=0.054'],
+                   f"1. Circular protected areas have been established in the following locations:\nArea Radius Position\nNorth 50m {A}\nSouth 100m {B}")
+
+    def test_not_a_circle(self):
+        for expected, body in (
+            ('P1 advice_nm=0.54', f"1. Drilling is taking place in position {A}\n2. Mariners are advised to navigate with caution and maintain a safety margin, radius 1000m, centred on the drilling site."),
+            ('P1', f"1. A yellow light-buoy has been established in position {A}\n2. The buoy has a drift circle radius of 700m."),
+            ('P1 advice_nm=0.27', f"1. Works are taking place in position {A}\n2. All activities are prohibited within a 500m radius of the works vessels."),
+            ('P1 advice_nm=0.27', f"1. Works are taking place in position {A}\n2. A 500m exclusion zone exists around the vessel."),
+            ('P1 advice_nm=1.0', f"1. Works are taking place in position {A}\n2. A moving exclusion zone, radius 1M, exists around the pipelaying vessel."),
+        ):
+            self.check([expected], body)
+
+    def test_width_to_the_edge(self):
+        self.check(['A4 width_nm=0.027'], f"1. Dredging works are taking place in an area bounded by the following positions:\n{FOUR}\n"
+                   "2. Mariners must keep a safe distance of no less than 50m from the designated area.")
+        self.check(['A4 width_nm=0.54'], f"1. Vessels are conducting survey operations in an area bounded by the following positions:\n{FOUR}\n"
+                   "2. Mariners are advised to navigate with caution in the area. 1000m clearance required.")
+        self.check(['L2 width_nm=0.108'], f"1. A submarine pipeline has been established, joining the following positions:\n{A}\n{B}\n"
+                   "2. Trawling is prohibited within 200m of the submarine pipeline.")
+
+    def test_removed(self):
+        self.check(['P1 removed'], f"1. The light-buoy, Fl.G.2s6M No1, in position {A}, has been removed.")
+        self.check(['A4 removed'], f"1. The Hazardous Cargo Anchorage, bounded by the following positions, has been deleted:\n{FOUR}")
+        self.check(['P1 removed', 'P1'], f"1. The light-buoy in position {A}, has been removed.\n2. A wreck exists in position {B}")
+
+    def test_wording_that_must_not_become_removed(self):
+        for body in (
+            f"1. The AIS on the light-buoy in position {A} has been temporarily discontinued.",
+            f"1. The topmark of the beacon in position {A} has been removed.",
+            f"1. The White sector at the Lighthouse in position {A} has been withdrawn.",
+            f"1. The special light-buoy in position {A} may be removed without notice.",
+            f"1. The 4 special mark light buoys marking the dredging area centred on position {A} have been withdrawn.",
+            f"1. Construction works on the wind farm in position {A} are now complete; buoyage marking the construction area has been removed.",
+            f"1. Dredged areas centred on the following positions no longer exist:\n{A}",
+            f"1. The beacon in position {A} has been removed for maintenance.\n2. A red can light-buoy has been established at the same position.",
+            f"1. The light-beacon in position {A} has been destroyed.",
+            f"1. The pontoon in position {A} has been decommissioned due to damage.",
+        ):
+            self.check(['P1'], body)
+        self.check(['A4'], f"1. A wind farm exists, bounded by the following positions:\n{FOUR}\n2. The buoys marking the works have been removed.\n"
+                   "3. Chart 1409 has been withdrawn.")
+        self.check(['P2 to-be-removed'], f"1. The following buoys will be removed:\nBuoy Position\nNorth {A}\nSouth {B}")
+
+    def test_moved(self):
+        self.check(['P2 former', 'P2'], f"1. The following light-buoys have been moved:\nDesignation Former Position New Position\nNo 1 {A} {B}\nNo 2 {C} {D}")
+        self.check(['P1 former', 'P1'], f"1. The light-buoy, No 1, in position {A} has been moved to position {B}")
+        self.check(['P1 former', 'P1 off-station'], f"1. The special light buoy, Fl.Y.5s ({A}) is off station and in position\n{B}")
+        self.check(['P1 off-station'], f"1. The light-buoy in position {A} is reported off station.")
+        self.check(['P1 missing'], f"1. The light-buoy in position {A} is reported missing.")
+        self.check(['P1'], f"1. The light-buoy in position {A} has been moved.", ['moved: new position not given'])
+        self.check(['P2'], f"1. The pilot boarding places have moved to the following positions:\n{A}\n{B}")
+
+    def test_between(self):
+        self.check(['L2'], f"1. Buoyage has changed in the fairway, between positions {A} and {B}")
+        self.check(['L2 approximate=True'], f"1. Dredging works are taking place in the fairway between the following positions:\n{A}\n{B}")
+        self.check(['L2'], f"1. A new dredged channel is being established between positions {A} and {B}")
+        self.check(["W2 names=['Karavia Bay', 'Nodup']"], f"1. The coastline between Karavia Bay ({A}) and Nodup ({B}) may differ to what is currently charted.")
+        self.check(['A4'], f"1. A floating solar panel has been deployed between the following positions:\n{FOUR}", ['area or line: not clear'])
+
+    def test_area_marked_by_buoys(self):
+        self.check(['A4', 'P4'], f"1. The wind farm work area is marked by light-buoys in the following positions:\nDesignation Position\nN1 {A}\nN2 {B}\nN3 {C}\nN4 {D}")
+        self.check(['A4', 'P4'], f"1. A marine farm is marked by light-buoys in the following positions:\n{A}\n{C}\n{B}\n{D}", ['outline drawn round the marking buoys'])
+        self.check(['P4'], f"1. A wreck is marked by light-buoys in the following positions:\n{FOUR}")
+
+    def test_coast(self):
+        self.check(['A4 coast=True'], f"1. Entry is prohibited in an area bounded by the coastline and the following positions:\n{FOUR}")
+        self.check(['L2 coast=True'], f"1. Entry is prohibited in an area bounded by the coastline and the following positions:\n{A}\n{B}")
+
+    def test_coast_named_at_a_position(self):  # 2681(P)/16, 4211(T)/16
+        self.check(['A4 coast=True'], f"1. Works are in progress within an area bounded by the following positions:\n{A} (shore)\n{B}\n{C}\n{D}")
+        far = "42° 30´·00N., 67° 00´·00W.\n44° 00´·00N., 66° 00´·00W.\n45° 00´·00N., 67° 00´·00W."
+        self.check(['A4 coast=True', "W2 names=[\"the coast at 42° 00.0'N 070° 00.0'W\", \"the coast at 45° 00.0'N 067° 00.0'W\"]"],
+                   f"1. A habitat has been established within an area bounded by the following positions:\n"
+                   f"45° 00´·00N., 67° 00´·00W.\n44° 00´·00N., 66° 00´·00W.\n42° 30´·00N., 67° 00´·00W.\n42° 00´·00N., 70° 00´·00W.(shore)",
+                   ['long side along the coast'])
+        self.check(['A3'], f"1. An area is bounded by the following positions:\n{far}")
+
+    def test_open_arc_without_a_word_about_the_coast(self):  # 379(P)/22
+        arc = [(0, 0), (6, 4), (8, 12), (8, 20), (8, 28), (6, 36), (0, 40)]  # minutes north and east of 10° 00' N 20° 00' E
+        body = "1. Fishing is prohibited within an area bounded by the following positions:\n" + '\n'.join(f"10° {n:02d}´·00N., 20° {e:02d}´·00E." for n, e in arc)
+        self.check(['A7', "W2 names=[\"10° 00.0'N 020° 40.0'E\", \"10° 00.0'N 020° 00.0'E\"]"], body, ['the notice does not say how the long side is closed'])
+        self.check(['A5'], body.replace('10° 08´·00N., 20° 12´·00E.\n', '').replace('10° 08´·00N., 20° 20´·00E.\n', ''))  # one side of 20 NM: an outline
+
+    def test_three_parts_of_one_outline(self):  # 5673(T)/26: the first two alone cross
+        p = [f"10° {n:02d}´·00N., 20° {e:02d}´·00E." for e, n in ((0, 13), (0, 0), (10, 0), (10, 14), (5, 14), (5, 11), (8, 11), (8, 2), (2, 2), (2, 13))]
+        body = "1. Works are taking place within an area bounded by the following positions:\n" + '\n'.join(p[:3]) + '\n2. and\n' + '\n'.join(p[3:7])
+        self.check(['A3', 'A4'], body)
+        self.check(['A10'], body + '\n3. and\n' + '\n'.join(p[7:]), ['parts of one outline joined'])
+
+    def test_only_in_the_diagram(self):  # 1452(P)/22
+        self.check(['P1'], f"1. A new deep water route has been established, starting at {A}. (See accompanying diagram).",
+                   ['part of it is only in the diagram of the notice'])
+
+    def test_drifting_vessel_has_no_station(self):  # 5583(T)/25
+        self.check(['P1'], f"1. A fishing vessel is reported to be drifting in the vicinity of position {A}")
+        self.check(['P1 off-station'], f"1. The light vessel, Fl.10s, in position {A} is reported to be out of position.")
+
+    def test_closed_channel(self):  # 2502(T)/23
+        self.check(['L2 approximate=True'], f"1. Transit of all vessels between the First Elbow of the Lymans´kyy Kanal ({A}) and the Third Elbow of the Spasskiy Kanal ({C}) is prohibited.")
+
+    def test_buoyage_in_tables(self):  # 869(P)/26
+        table = f"1. A work area, within which entry is prohibited, has been established, marked by the following buoyage:\n2. Special buoys:\nDesignation Position\nB1 {A}\nB2 {C}\n" \
+                f"3. Virtual aids to navigation (V-AIS):\nDesignation Position\nV1 {B}\nV2 {D}"
+        self.check(['A4', 'P4'], table, ['outline drawn round the marking buoys'])
+
+    def test_two_columns_are_two_lines(self):
+        result = told(f"1. The limits of the scheme have been established joining the following positions:\nNorthern limits Southern limits\n{A} {D}\n{B} {C}")
+        self.assertEqual([s['points'][0] for s in result['shapes']], [extract_coordinates(A)[0], extract_coordinates(D)[0]])
+
+    def test_uncertain_is_reported(self):
+        for expected, body, doubt in (
+            ('A4', f"1. Works are taking place in an area bounded by the following positions:\n{A}\n{C}\n{B}\n{D}", 'the outline crosses itself'),
+            ('L2', f"1. Works are taking place in an area bounded by the following positions:\n{A}\n{B}", 'an area with only two positions'),
+            ('P3', f"1. Two scientific moorings exist on the seabed in the following positions:\n{A}\n{B}\n{C}", 'number of positions differs from the text'),
+        ):
+            self.check([expected], body, [doubt])
+
+    def test_prohibited(self):
+        area = f"has been established, bounded by the following positions:\n{FOUR}"
+        self.assertEqual(told(f"1. An area, fishing and trawling prohibited, {area}")['prohibited'], 'fishing, trawling')
+        self.assertIsNone(told(f"1. An area, entry and fishing prohibited, {area}")['prohibited'])
 
 
 NOTICES = {
