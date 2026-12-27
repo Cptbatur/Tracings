@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented demo track for the README pictures. Not a real passage plan. Not for navigation. -->
+<gpx version="1.1" creator="Tracings" xmlns="http://www.topografix.com/GPX/1/1">
+  <rte>
+    <name>Demo - English Channel</name>
+    <rtept lat="48.90" lon="-5.80"><name>1</name></rtept>
+    <rtept lat="49.85" lon="-2.90"><name>2</name></rtept>
+    <rtept lat="50.35" lon="-0.20"><name>3</name></rtept>
+    <rtept lat="50.70" lon="0.95"><name>4</name></rtept>
+    <rtept lat="50.95" lon="1.50"><name>5</name></rtept>
+    <rtept lat="51.25" lon="1.95"><name>6</name></rtept>
+    <rtept lat="51.60" lon="2.60"><name>7</name></rtept>
+    <rtept lat="51.95" lon="3.40"><name>8</name></rtept>
+    <rtept lat="52.00" lon="3.80"><name>9</name></rtept>
+  </rte>
+</gpx>

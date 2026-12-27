@@ -5,3 +5,15 @@ desktop.ini
 **/desktop.ini
 __pycache__/
 *.pyc
+
+# Gemi rotaları özeldir: depo herkese açık, bu dosyalar gönderilmez
+/ROUTES/
+*.[rR][tT]3
+*.[rR][tT][eE]
+*.[rR][tT][zZ]
+*.[cC][vV][tT]
+*.[gG][pP][xX]
+!/docs/demo-route.gpx
+
+# Yerel yedek kopyalar
+*.bak-*

@@ -13,7 +13,7 @@ from unittest import mock
 import inforce
 import scraper
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).parent.parent
 MONTHS = 'January February March April May June July August September October November December'.split()
 
 
