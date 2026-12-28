@@ -22,11 +22,12 @@ only advised is text; removed marks and former positions stay visible with their
 import re
 from dataclasses import dataclass, field, replace
 from itertools import combinations
-from math import asin, cos, radians, sin, sqrt
+from math import asin, atan2, cos, degrees, radians, sin, sqrt
 
 DAMAGED = 'a position is not printed completely'
 NEW_LINE_JUMP_NM = 500.0  # rule 1, exception
 SAME_PLACE_NM = 0.1  # parts whose ends are this close leave no gap
+LONG_LEG_NM = 80  # a longer straight stretch of a cable is approximate (KURALLAR 3.2)
 TOUCHING_NM = 1.0  # a branch that ends this close to another part is connected to it
 
 
@@ -640,6 +641,8 @@ LINEAR = re.compile(r'\b(?:pass through|corridors?|lanes?|cables?|pipelines?|pip
 WORKS_IN = re.compile(r'\b(?:depths?|shoal\w*|dredg\w*|works?|working|sand\w*|silt\w*|operations)\b', re.IGNORECASE)
 IN_CHANNEL = re.compile(r'\b(?:in|within|along|at) (?!progress)[^.\u00a4]*' + LINEAR.pattern, re.IGNORECASE)
 BUOYED = re.compile(AREA_NOUN + r'(?!\W+(?:of|from)\b)[^.]{0,60}\bmarked (?:by|with)\b[^.]*\bbuoy', re.IGNORECASE)
+# "An exclusion zone exists ... It is marked by light-buoys in the following positions"
+IT_IS_BUOYED = re.compile(r'^\W*(?:It|This|The (?:area|zone|site)) is marked (?:by|with)\b[^\u00a4]*\bbuoy', re.IGNORECASE)
 BUOYED_PART = re.compile(r'\bpart of\b|\b(?:seaward|western|eastern|northern|southern|outer) (?:extent|limits?|boundary|edge|side)\b', re.IGNORECASE)
 PART_ONLY = re.compile(r"^\W*(?:The |An? |All |Associated |following |existing )*(?:Automatic Identification\b|AIS\b|racons?\b|radar (?:beacon|reflector)|topmarks?\b"
                        r"|(?:\w+ ){0,2}sectors?\b|fog signal|legends?\b|(?:\w+ )?lights? (?:on|at|of)\b)", re.IGNORECASE)
@@ -822,6 +825,17 @@ def _crosses_itself(points):
     return False
 
 
+def _line_crosses_itself(points):
+    """The legs as drawn, without a closing side."""
+    pts = [p for i, p in enumerate(points) if not i or p != points[i - 1]]
+
+    def side(a, b, c):
+        return (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1])
+    legs = list(zip(pts, pts[1:]))
+    return any(side(a, b, c) * side(a, b, d) < 0 and side(c, d, a) * side(c, d, b) < 0
+               for i, (a, b) in enumerate(legs) for c, d in legs[i + 2:])
+
+
 def _outer(points):
     """Outer outline round the positions (convex hull)."""
     pts = sorted(set(map(tuple, points)))
@@ -875,6 +889,36 @@ def _chain(lines):
 
 def _nearest_ends(a, b):
     return list(min(([p, q] for p in (a[0], a[-1]) for q in (b[0], b[-1])), key=lambda e: _distance_nm(*e)))
+
+
+def _runs_on(a, b):
+    """b goes on from the end of a: near enough, and without a sharp turn at either side of the join."""
+    if len(a) < 4 or len(b) < 4:
+        return False
+    longest = max(_distance_nm(p, q) for part in (a, b) for p, q in zip(part, part[1:]))
+    if _distance_nm(a[-1], b[0]) > min(LONG_LEG_NM, longest):  # 2923(P)/25: 51 NM between parts with legs of 10 NM
+        return False
+
+    def course(p, q):
+        return degrees(atan2((q[1] - p[1]) * cos(radians(p[0])), q[0] - p[0]))
+    joined = [a[-2], a[-1], b[0], b[1]] if _distance_nm(a[-1], b[0]) > SAME_PLACE_NM else [a[-2], a[-1], b[1]]
+    legs = [course(p, q) for p, q in zip(joined, joined[1:])]
+    return all(abs((d - c + 180) % 360 - 180) <= 45 for c, d in zip(legs, legs[1:]))
+
+
+def _join_continued(lists):
+    """A long cable or pipeline is printed in paragraphs, "2. and ...". A part that runs on from the end of the part
+    before it is the same line: 4918(P)/25, 3431(P)/26. Any other part after "and" stays a line of its own, and so does
+    every part when the text speaks of several cables, 2220(P)/21, or of short sections, 4121(T)/26."""
+    out = []
+    for x in lists:
+        a = out[-1] if out else None
+        if a and a.kind == x.kind == 'LINE' and x.begins == 'and' and a.statement is x.statement \
+                and not re.search(r'\b(?:cables|pipelines)\b', x.statement.text, re.IGNORECASE) and _runs_on(a.points, x.points):
+            out[-1] = replace(a, rows=a.rows + x.rows, labels=a.labels + x.labels, after=a.after + x.after)
+        else:
+            out.append(x)
+    return out
 
 
 def _all_pairs(lines):
@@ -971,6 +1015,8 @@ def _read(title, text, near=()):
     if damaged:
         check.append(DAMAGED)
     lists, linear, one_cable = _read_lists(wording, positions)
+    if re.search(r'cable|pipeline', title, re.IGNORECASE) and not SHELF_ONLY.search(wording):
+        lists = _join_continued(lists)  # with the 200m wording the stretch between two parts is not published
     statements = []
     for x in lists:
         x.offset = sum(len(y.rows) for y in lists[:lists.index(x)] if y.statement is x.statement)
@@ -1042,6 +1088,8 @@ def _read(title, text, near=()):
             if status[0]:
                 extra = {**extra, 'status': status[0]}
             shapes.append(_Shape(kind, x.rows, x, extra))
+            if kind == 'LINE' and _line_crosses_itself(x.points):
+                doubt('the line crosses itself: a position may be misprinted')
             if kind == 'AREA':
                 pts = x.points
                 if INLAND_OF.search(sentence) and _crosses_itself(pts) and _distance_nm(pts[-1], pts[0]) > LONG_COAST_NM:
@@ -1102,7 +1150,8 @@ def _read(title, text, near=()):
 def _buoyed_area(x, areas, wording):
     """K18: an area said to be marked by buoys in these positions. [(outline, reason for doubt)]"""
     text = x.statement.text
-    if len(x.rows) < 3 or areas or not BUOYED.search(text) or BUOYED_PART.search(text) or GONE_VERB.search(text):
+    buoyed = BUOYED.search(text) or IT_IS_BUOYED.search(text) and re.search(AREA_NOUN, wording, re.IGNORECASE)
+    if len(x.rows) < 3 or areas or not buoyed or BUOYED_PART.search(text) or GONE_VERB.search(text):
         return []
     cuts = [0, *x.groups, len(x.rows)]
     not_a_corner = re.compile(r'\bwave ?rider\b|\bODAS\b|\bADCP\b', re.IGNORECASE)

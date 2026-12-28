@@ -303,6 +303,28 @@ class Sentences(unittest.TestCase):
         self.assertEqual(told(f"1. An area, fishing and trawling prohibited, {area}")['prohibited'], 'fishing, trawling')
         self.assertIsNone(told(f"1. An area, entry and fishing prohibited, {area}")['prohibited'])
 
+    def test_a_cable_that_runs_on_after_and_is_one_line(self):
+        def at(*minutes):
+            return '\n'.join(f"57° {m:02d}´·00N., 2° 30´·00W." for m in minutes)
+
+        def lines(first, second, words='A submarine cable is being laid, joining the following positions:'):
+            return outline(told(f'1. {words}\n{at(*first)}\n2. and\n{at(*second)}', 'SCOTLAND - East Coast - Submarine cable.'))
+        self.assertEqual(lines((1, 3, 5, 15), (23, 25, 27, 29)), 'L8')  # 4918(P)/25: the stretch between them was left out
+        self.assertEqual(lines((1, 3, 5, 15), (23, 21, 19, 17)), 'L4 L4')  # comes back: another line
+        self.assertEqual(lines((1, 3, 5, 7), (20, 22, 24, 26)), 'L4 L4')  # too far, 2923(P)/25
+        self.assertEqual(lines((1, 9), (11, 19)), 'L2 L2')  # short sections, 4121(T)/26
+        self.assertEqual(lines((1, 3, 5, 15), (23, 25, 27, 29), 'Submarine cables are being laid, joining the following positions:'), 'L4 L4')
+
+    def test_a_line_that_crosses_itself_is_marked(self):
+        body = '1. A submarine cable is being laid, joining the following positions:\n'
+        crossed = told(body + '\n'.join((A, C, B, D)), 'SCOTLAND - East Coast - Submarine cable.')
+        self.assertIn('the line crosses itself: a position may be misprinted', crossed['check'])
+        self.assertEqual(told(body + FOUR, 'SCOTLAND - East Coast - Submarine cable.')['check'], [])
+
+    def test_a_zone_marked_by_buoys_in_the_next_sentence(self):
+        result = told(f'1. An exclusion zone exists off the pier. It is marked by special light-buoys, Fl.Y.2s, in the following positions:\n{FOUR}')
+        self.assertEqual(outline(result), 'A4 P4')  # 1602(T)/22
+
 
 NOTICES = {
 '4534(P)/25': """
