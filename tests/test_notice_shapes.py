@@ -250,6 +250,14 @@ class Sentences(unittest.TestCase):
                    ['long side along the coast'])
         self.check(['A3'], f"1. An area is bounded by the following positions:\n{far}")
 
+    def test_inland_of_a_line_that_bends_behind_its_ends(self):  # 2682(P)/16
+        line = [(0, 0), (-10, 20), (-40, -40), (-80, -40), (-110, 20), (-120, 0)]  # minutes from 32° N 78° W; the coast lies to the west
+        rows = [f"{int((1920 + n) // 60):02d}° {(1920 + n) % 60:02d}´·00N., {int((4680 - e) // 60)}° {(4680 - e) % 60:02d}´·00W." for n, e in line]
+        rows[0] += '(shore)'
+        rows[-1] += '(shore)'
+        body = "1. A habitat has been established, inland of a line joined by the following positions:\n" + '\n'.join(rows)
+        self.check(['L6 coast=True', "W2 names=[\"the coast at 30° 00.0'N 078° 00.0'W\", \"the coast at 32° 00.0'N 078° 00.0'W\"]"], body, ['long side along the coast'])
+
     def test_open_arc_without_a_word_about_the_coast(self):  # 379(P)/22
         arc = [(0, 0), (6, 4), (8, 12), (8, 20), (8, 28), (6, 36), (0, 40)]  # minutes north and east of 10° 00' N 20° 00' E
         body = "1. Fishing is prohibited within an area bounded by the following positions:\n" + '\n'.join(f"10° {n:02d}´·00N., 20° {e:02d}´·00E." for n, e in arc)

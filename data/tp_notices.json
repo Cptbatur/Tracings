@@ -1,6 +1,6 @@
 {
   "in_force_list_date": "2026-12-24",
-  "last_updated": "2026-12-27T20:21:37.084530+00:00",
+  "last_updated": "2026-12-28T05:13:52.334064+00:00",
   "latest_bulletin": "01/27",
   "total_notices": 3503,
   "notices": [
@@ -191579,7 +191579,7 @@
       "has_coordinates": true,
       "shapes": [
         {
-          "type": "AREA",
+          "type": "LINE",
           "points": [
             [
               33.843333,
@@ -191679,7 +191679,6 @@
         }
       ],
       "check": [
-        "the outline crosses itself",
         "long side along the coast"
       ]
     },

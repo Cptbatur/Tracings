@@ -920,6 +920,7 @@ class _Shape:
 
 COASTAL = re.compile(r'\b(?:bounded|enclosed|bound) by\b[^.]*\b(?:coast\w*|shore\w*|land)\b|\bcoast(?:line)? and (?:the following|a line|lines)\b'
                      r'|\b(?:inland|landward|shoreward) of\b', re.IGNORECASE)
+INLAND_OF = re.compile(r'\b(?:inland|landward|shoreward) of a line\b', re.IGNORECASE)
 TWO_ENDS = re.compile(r'\bbetween\b((?:(?!\bbetween\b)[^\u00a4])*)\u00a4([^\u00a4]*)\band\b([^\u00a4]*)\u00a4|\bbetween\b([^.]*\bpositions?\W*)\u00a4\W*(\u00a4)', re.IGNORECASE)
 FROM_TO = re.compile(r'\bfrom\b[^\u00a4]*\u00a4[^\u00a4]*\bto\b[^\u00a4]*\u00a4', re.IGNORECASE)
 COUNT = {w: i + 2 for i, w in enumerate('two three four five six seven eight nine ten eleven twelve'.split())}
@@ -1043,7 +1044,11 @@ def _read(title, text, near=()):
             shapes.append(_Shape(kind, x.rows, x, extra))
             if kind == 'AREA':
                 pts = x.points
-                if _crosses_itself(pts):
+                if INLAND_OF.search(sentence) and _crosses_itself(pts) and _distance_nm(pts[-1], pts[0]) > LONG_COAST_NM:
+                    # 2682(P)/16: the straight closing side runs outside the printed line, so the outline would
+                    # cover the sea side of it. Only the printed line is certain; the area behind it is in words.
+                    shapes[-1] = _Shape('LINE', x.rows, x, extra)
+                elif _crosses_itself(pts):
                     doubt('the outline crosses itself')
                 if _one_far_away(pts):
                     doubt('one position is far away from the others')
