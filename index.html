@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tracings — Bridge T&P Route Check</title>
 <meta name="theme-color" content="#060b14">
+<!-- home screen --><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon-180.png"><meta name="apple-mobile-web-app-title" content="Tracings"><!-- /home screen -->
 
 <link rel="stylesheet" href="./lib/leaflet.css"/>
 <script src="./lib/leaflet.js"></script>
@@ -477,6 +478,7 @@ html,body{font-size:16px}
           </div>
           <div class="dz-t">Open route file</div>
           <div class="dz-hint">RTZ, GPX, RT3, CVT, RTE, CSV. The file stays on this device.</div>
+          <div class="dz-hint" id="install-hint" hidden>To use it without internet: open this page in Safari, tap Share, then "Add to Home Screen". Open Tracings from there once while you have internet.</div>
           <div id="file-info" style="margin-top:12px;font-weight:700;color:var(--emerald);font-size:13px"></div>
         </div>
       </div>
@@ -510,6 +512,7 @@ html,body{font-size:16px}
         <svg style="width:18px;height:18px;fill:currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 14.59L8.71 12.3a1 1 0 111.41-1.42L13 13.76l4.88-4.88a1 1 0 111.41 1.41L13 16.59z"/></svg>
         <span>Check route</span>
       </button>
+      <!-- home screen --><p style="text-align:center;font-size:12.5px;margin-top:14px"><a href="./privacy.html" style="color:var(--text-dim);display:inline-block;padding:12px">Privacy policy and contact</a></p><!-- /home screen -->
     </section>
 
     <!-- TAB 2: FORMAT CONVERTER -->
@@ -1934,6 +1937,11 @@ if (APP) {
 } else {
   filterReport();
   fetchStatusAndData();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js').catch(() => {}); // opens without internet
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) {
+    document.getElementById('install-hint').hidden = !!navigator.standalone;
+    document.querySelectorAll('input[type=file]').forEach(i => i.removeAttribute('accept')); // iOS does not know .rtz, .rt3: they could not be chosen
+  }
 }
 </script>
 </body>
