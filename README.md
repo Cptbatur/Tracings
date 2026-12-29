@@ -48,7 +48,7 @@ The pictures show an invented route, [docs/demo-route.gpx](docs/demo-route.gpx).
 ## How to use it
 
 1. Open **[cptbatur.github.io/Tracings](https://cptbatur.github.io/Tracings/)**.
-2. In **Route**, open your route file and set the two distances.
+2. In **Route**, open your route file and set the two distances. No file at hand? Press **Try a sample route**.
 3. Press **Check route**.
 4. Read every notice in **Report**. Press a notice to see its text, or see it in **Map**.
 5. Check the bulletin week and the in-force list date at the top of the page.
@@ -73,7 +73,7 @@ flowchart LR
   E --> F[Report and map]
 ```
 
-GitHub Actions runs the update every Friday. If a bulletin cannot be read, the previous data stays in place.
+GitHub Actions runs the update every Friday, and again on Monday. If a bulletin cannot be read, the previous data stays in place.
 
 ## For developers
 

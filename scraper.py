@@ -672,6 +672,18 @@ def _known_ids():
     """Eldeki veri dosyasindaki notice numaralari."""
     return {n["id"] for n in (_present_data() or {"notices": []})["notices"]}
 
+def build_result(notices, newest_weekly, list_date, warnings):
+    """Tarih ve hafta en basta: telefonun yeni hafta uyarisi dosyanin yalniz ilk 1 KB'ini okur (mobile/src/alerts/newWeek.ts)."""
+    result = {"last_updated": datetime.now(timezone.utc).isoformat()}
+    if newest_weekly:
+        d, week = newest_weekly
+        result["latest_bulletin"] = f"{week:02d}/{d.year % 100:02d}"
+    if list_date:
+        result["in_force_list_date"] = list_date.isoformat()
+    if warnings:  # ekranda gosterilir
+        result["data_warnings"] = warnings
+    return {**result, "total_notices": len(notices), "notices": notices}
+
 def check_result(result, before=None):
     """Yazmadan onceki son kapi. Doner: sorunlar (bos liste: yazilabilir).
 
@@ -909,18 +921,7 @@ def process_pdfs(run_download=True, repair=True):
 
     add_shapes(notices)
 
-    result = {
-        "last_updated": datetime.now(timezone.utc).isoformat(),
-        "total_notices": len(notices),
-        "notices": notices
-    }
-    if newest_weekly:  # istege bagli alan: eski veri dosyalarinda yoktur
-        d, week = newest_weekly
-        result = {"last_updated": result["last_updated"], "latest_bulletin": f"{week:02d}/{d.year % 100:02d}", **result}
-
-    # Istege bagli alanlar: listenin tarihi; ekranda gosterilmesi gereken sorunlar.
-    result = {**({"in_force_list_date": current.date.isoformat()} if current else {}),
-              **({"data_warnings": warnings} if warnings else {}), **result}
+    result = build_result(notices, newest_weekly, current.date if current else None, warnings)
 
     before = _present_data()
     problems = check_result(result, before)
