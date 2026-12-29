@@ -1060,7 +1060,7 @@ document.getElementById('conv-inp').addEventListener('change', async e => {
       (skipped ? ' — ⚠ route incomplete, compare with the ECDIS.' : '');
     document.getElementById('conv-tbody').innerHTML = wps.map((w, i) =>
       '<tr><td>' + (i + 1) + '</td><td>' + escXml(w.name || ('WP' + (i + 1))) + (i && legPlan(w) ? '<br><small>Leg to here: ' + legPlan(w) + '</small>' : '') + '</td><td>' +
-      w.lat.toFixed(5) + '</td><td>' + w.lon.toFixed(5) + '</td></tr>').join('');
+      latText(w.lat) + '</td><td>' + lonText(w.lon) + '</td></tr>').join('');
     document.getElementById('conv-count').textContent = wps.length + ' waypoints';
   } catch (err) {
     badge.className = 'fmt-badge unknown';
@@ -1669,6 +1669,12 @@ function setLight(l) {
   if (S.mapReady) { drawCoast(); if (S.routeLayer) renderRoute(false); renderMarkers(); }
 }
 function nextLight() { setLight(LIGHTS[(LIGHTS.indexOf(document.documentElement.dataset.light) + 1) % 3]); }
+// Degrees and minutes, as the ECDIS shows them. Same in mobile/src/core/labels.ts.
+function degMin(value, width, signs) {
+  const thousandths = Math.round(Math.abs(value) * 60000); // whole first: never 60.000 minutes
+  return `${String(Math.floor(thousandths / 60000)).padStart(width, '0')}° ${((thousandths % 60000) / 1000).toFixed(3).padStart(6, '0')}' ${signs[value < 0 && thousandths ? 1 : 0]}`;
+}
+const latText = lat => degMin(lat, 2, 'NS'), lonText = lon => degMin(lon, 3, 'EW');
 // "2026-12-24" as "24 Dec 2026"; anything else gives an empty text. Same in mobile/src/core/labels.ts.
 function shortDate(iso) {
   const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || ''), month = m && 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m[2] - 1];

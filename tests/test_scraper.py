@@ -1,6 +1,8 @@
 """python -m unittest test_scraper"""
+import copy
+import json
 import unittest
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 import scraper as s
 
@@ -65,6 +67,40 @@ class Cancels(unittest.TestCase):
         self.assertEqual(s.apply_bulletin_cancellations(ns, found, date(2026, 6, 1)), 2)
         self.assertEqual([(n["status"], n.get("cancel_reason"), n["cancelled_by"]) for n in ns],
                          [("cancelled", "chart-withdrawn", "W"), ("cancelled", None, "E"), ("active", None, None)])
+
+class LastCheckBeforeWriting(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads(Path("data/tp_notices.json").read_text(encoding="utf-8"))
+
+    def test_present_data_passes(self):
+        self.assertEqual(s.check_result(self.data, self.data), [])
+
+    def test_damaged_data_is_refused(self):
+        def part(**change):
+            n = copy.deepcopy(next(n for n in self.data["notices"] if n["coordinates"]))
+            return {"total_notices": 1, "notices": [{**n, **change}]}
+        self.assertEqual(s.check_result(part()), [])
+        for change in ({"id": "1'(T)/26"}, {"title": None}, {"status": "?"}, {"coordinates": [[91, 0]]}, {"coordinates": [[None, 0]]},
+                       {"coordinates": []}, {"shapes": [{"type": "AREA", "points": []}]},
+                       {"shapes": [{"type": "LINE", "points": [[0, 0]], "width_nm": float("nan")}]}, {"gaps": [[[0, 0]]]}):
+            self.assertEqual(len(s.check_result(part(**change))), 1, change)
+        self.assertTrue(s.check_result({"total_notices": 0, "notices": []}))
+        few = [n for n in self.data["notices"] if n["status"] == "active"][:500]
+        self.assertIn("in force", s.check_result({"total_notices": 500, "notices": few}, self.data)[0])
+
+    def test_nothing_new_keeps_the_file(self):
+        now = datetime.fromisoformat(self.data["last_updated"])
+        again = {**self.data, "last_updated": "x"}
+        self.assertTrue(s.same_content(again, self.data, now + timedelta(days=3)))
+        self.assertFalse(s.same_content(again, self.data, now + timedelta(days=6)))
+        self.assertFalse(s.same_content({**again, "data_warnings": ["x"]}, self.data, now))
+        self.assertFalse(s.same_content(again, None, now))
+
+    def test_only_ukho_links(self):
+        self.assertEqual(s._build_full_url("/a?b=1"), "https://msi.admiralty.co.uk/a?b=1")
+        for bad in ("https://example.com/a.pdf", "//example.com/a", "http://msi.admiralty.co.uk/a", "https://msi.admiralty.co.uk.example.com/a"):
+            self.assertRaises(ValueError, s._build_full_url, bad)
 
 
 if __name__ == "__main__":

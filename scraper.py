@@ -1,10 +1,12 @@
 import os
 import io
+import math
 import re
 import json
 import glob
 import time
 import pdfplumber
+from urllib.parse import urljoin
 from datetime import date, datetime, timezone
 
 import inforce
@@ -87,11 +89,11 @@ def _find_link_in_html(html, pattern):
     return None
 
 def _build_full_url(link):
-    if link.startswith('/'):
-        return f"{UKHO_BASE}{link}"
-    if link.startswith('http'):
-        return link
-    return f"{UKHO_BASE}/{link}"
+    """Yalniz UKHO'nun kendi adresi: sayfadaki baska bir adresten PDF inmez."""
+    url = urljoin(UKHO_BASE + '/', link)
+    if not url.startswith(UKHO_BASE + '/'):
+        raise ValueError("link UKHO adresinde degil")
+    return url
 
 def _disk_max_week(year):
     best = 0
@@ -658,13 +660,53 @@ def _replace_broken(paths):
         else:
             os.replace(p + ".broken", p)
 
-def _known_ids():
-    """Eldeki veri dosyasindaki notice numaralari."""
+def _present_data():
+    """Eldeki veri dosyasi; yoksa None."""
     try:
         with open(JSON_PATH, encoding="utf-8") as f:
-            return {n["id"] for n in json.load(f)["notices"]}
+            return json.load(f)
     except FileNotFoundError:
-        return set()
+        return None
+
+def _known_ids():
+    """Eldeki veri dosyasindaki notice numaralari."""
+    return {n["id"] for n in (_present_data() or {"notices": []})["notices"]}
+
+def check_result(result, before=None):
+    """Yazmadan onceki son kapi. Doner: sorunlar (bos liste: yazilabilir).
+
+    Telefon uygulamasi ve web sayfasi bu bicime uymayan veriyi hic acmaz (mobile/src/data/notice.ts, parseNoticeSet).
+    before: eldeki veri; yururlukteki notice sayisinda ani dusus okuma hatasidir."""
+    problems, seen = [], set()
+    def position(c):
+        return len(c) == 2 and all(isinstance(x, (int, float)) and math.isfinite(x) for x in c) and abs(c[0]) <= 90 and abs(c[1]) <= 180
+    def number(x):
+        return x is None or isinstance(x, (int, float)) and math.isfinite(x) and x >= 0
+    for n in result["notices"]:
+        ok = (re.fullmatch(r'\d{1,5}\([TP]\)/\d{2,4}', n["id"]) and n["id"] not in seen and n["status"] in ("active", "cancelled")
+              and isinstance(n["title"], str) and isinstance(n["text"], str) and n["has_coordinates"] == bool(n["coordinates"])
+              and all(map(position, n["coordinates"]))
+              and all(s["points"] and all(map(position, s["points"])) and all(number(s.get(k)) for k in ("width_nm", "radius_nm", "advice_nm"))
+                      for s in n.get("shapes", []))
+              and all(len(g) == 2 and all(map(position, g)) for g in n.get("gaps", [])))
+        seen.add(n["id"])
+        if not ok:
+            problems.append(f"{n['id']} is malformed")
+    if not result["notices"] or result["total_notices"] != len(result["notices"]):
+        problems.append("the number of notices is wrong")
+    active = sum(n["status"] == "active" for n in result["notices"])
+    was = sum(n["status"] == "active" for n in (before or {}).get("notices", []))
+    if active < was * 0.6:
+        problems.append(f"only {active} notices in force, the present data has {was}")
+    return problems
+
+def same_content(result, before, now):
+    """Haftanin ikinci calismasi yeni bir sey bulmadiysa telefonlar ayni 10 MB'i yeniden indirmesin.
+    Eldeki veri 5 gunden eskiyse yine yazilir: tarih, UKHO'ya en son ne zaman bakildigini da gosterir."""
+    if not before or (now - datetime.fromisoformat(before["last_updated"])).days >= 5:
+        return False
+    # before JSON'dan gelir: tuple ve liste farki kalmasin
+    return {**json.loads(json.dumps(result)), "last_updated": None} == {**before, "last_updated": None}
 
 def process_pdfs(run_download=True, repair=True):
     """Veri dosyasini yazar. Bir PDF okunamiyorsa veya eldeki bir notice kayboluyorsa hicbir sey yazmaz, hata ile biter:
@@ -880,8 +922,16 @@ def process_pdfs(run_download=True, repair=True):
     result = {**({"in_force_list_date": current.date.isoformat()} if current else {}),
               **({"data_warnings": warnings} if warnings else {}), **result}
 
-    with open(JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+    before = _present_data()
+    problems = check_result(result, before)
+    if problems:
+        raise SystemExit(f"::error::Data not written: {'; '.join(problems[:5])}")
+    if same_content(result, before, datetime.now(timezone.utc)):
+        print("Yeni bir sey yok, veri dosyasi degismedi.")
+    else:
+        with open(JSON_PATH + ".new", "w", encoding="utf-8") as f:  # yarim yazilmis dosya yerine gecmesin
+            json.dump(result, f, ensure_ascii=False, indent=2)
+        os.replace(JSON_PATH + ".new", JSON_PATH)
 
     print(f"[{datetime.now(timezone.utc).strftime('%H:%M:%S')}] İŞLEM TAMAMLANDI!")
     print(f"Toplam T&P İlanı: {len(notices)}")
