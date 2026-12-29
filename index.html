@@ -693,10 +693,10 @@ async function fetchStatusAndData() {
     const r = await fetch(DATA_URL);
     const d = await r.json();
     // Part of a set must not look like a whole one. The numbers go into the page as they are, so they may hold no quotes or tags.
-    if (!Array.isArray(d.notices) || d.total_notices !== d.notices.length || !d.notices.every(n => /^[\w()/. -]{1,40}$/.test(n.id))) throw new Error('not a complete notice set');
+    if (!Array.isArray(d.notices) || d.total_notices !== d.notices.length || !d.notices.every(n => /^[\w()/. -]{1,40}$/.test(n.id) && typeof n.title === 'string' && typeof n.text === 'string')) throw new Error('not a complete notice set');
     S.tpRaw = d.notices;
-    S.dataDate = (d.last_updated || '').slice(0, 10);
-    S.week = d.latest_bulletin || '';
+    S.dataDate = (/^\d{4}-\d\d-\d\d/.exec(d.last_updated) || [''])[0];
+    S.week = /^\d{1,2}\/\d{2}$/.test(d.latest_bulletin) ? d.latest_bulletin : '';
     S.dataWarnings = (Array.isArray(d.data_warnings) ? d.data_warnings : []).filter(w => typeof w === 'string'); // optional
     S.inForce = shortDate(d.in_force_list_date); // optional: date of UKHO's list of T&Ps in force
     /* S6: rozet yerine aktif/iptal sayacı (K2/S1/S3 + KAPTAN S4/S6) */
