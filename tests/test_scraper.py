@@ -102,11 +102,11 @@ class LastCheckBeforeWriting(unittest.TestCase):
         for bad in ("https://example.com/a.pdf", "//example.com/a", "http://msi.admiralty.co.uk/a", "https://msi.admiralty.co.uk.example.com/a"):
             self.assertRaises(ValueError, s._build_full_url, bad)
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_week_is_in_the_first_kilobyte(self):
         r = s.build_result([], (date(2027, 1, 7), 1), date(2026, 12, 24), ["x" * 200] * 20)
         self.assertIn('"latest_bulletin": "01/27"', json.dumps(r, indent=2)[:1024])
         self.assertEqual(list(s.build_result([], None, None, [])), ["last_updated", "total_notices", "notices"])
+
+
+if __name__ == "__main__":
+    unittest.main()
