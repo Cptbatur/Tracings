@@ -1842,7 +1842,10 @@ function noticeCard(r) {
     </div></article>`;
 }
 // Only the line breaks of the bulletin's column are joined; no word is changed.
-function tidyText(t) { return t.replace(/([a-z,;])\n(?=[a-z(])/g, '$1 '); }
+function tidyText(t) { // a page break inside a notice: the page number and the repeated heading go, if it is word for word the start of this notice
+  return t.replace(/\n\d[A-Z]?\.\d{1,3}\n(?:W+k+[\d/]+\n)*(\d+\([TP]\)\/\d{2} [^\n]*(?:\n[^\n]*){0,2}?) ?\n?\(continued\)(?=\n|$)/g, (all, heading) => (t.startsWith(heading.trim()) ? '' : all))
+    .replace(/([a-z,;])\n(?=[a-z(])/g, '$1 ');
+}
 
 function readNext(id) {
   const r = findResult(id), was = isRead(r), l = visibleResults(), i = l.findIndex(x => x.notice.id === id);
