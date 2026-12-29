@@ -854,6 +854,16 @@ function parseCVT(txt) {
   return wps;
 }
 
+/** A CVT file gives no number of waypoints. A cut copy shows in a missing number, or in a waypoint whose last line (XTE= 0.10nm) is not whole. Same in the app. */
+function isCutCvt(txt) {
+  const at = [...txt.matchAll(/^\s*WP\s+(\d+)/gim)].map((m) => Number(m[1]));
+  if (at.some((n, i) => n !== at[0] + i)) return true;
+  const unit = /^\s*XTE\s*=\s*[\d.]+[ \t]*(\S*)[ \t]*\r?$/im.exec(txt)?.[1].toLowerCase();
+  if (unit === undefined) return /^\s*XTE/im.test(txt); // a file without cross-track distances
+  const whole = [...txt.matchAll(/^\s*XTE\s*=\s*[\d.]+[ \t]*(\S*)[ \t]*\r?$/gim)].filter((m) => m[1].toLowerCase() === unit);
+  return whole.length !== at.length || !/^XTE[^\n]*\n\s*$/.test(txt.slice(txt.lastIndexOf('XTE')));
+}
+
 function parseCSV(txt) {
   /* Genel CSV: FURUNO FEV/CSV, JRC CSV, GENERIC — lat/lon kolonları ada göre bulunur;
      NMEA WPL ($..WPL,4917.24,N,00230.50,W,ad) satırları da kabul edilir.
@@ -945,7 +955,10 @@ function readRouteFile(name, ab) {
     if (fmt === 'RT3') {
       const m = /<WayPoints\b[^>]*\bWPCount="(\d+)"/i.exec(txt);
       declared = m ? Number(m[1]) : (txt.match(/<WayPoint\b[^>]*/gi) || []).filter(t => /\bLat=/i.test(t)).length;
-    } else if (fmt === 'CVT') declared = Math.max(count(/^\s*WP\s+\d+/gim), count(/^\s*Lat\b/gim));
+    } else if (fmt === 'CVT') {
+      declared = Math.max(count(/^\s*WP\s+\d+/gim), count(/^\s*Lat\b/gim));
+      if (isCutCvt(txt)) throw new Error('the file is damaged or incomplete: a waypoint is missing or cut off');
+    }
     else if (fmt === 'NMEA') declared = count(/^\s*\$..WPL\b/gm);
     else if (fmt === 'CSV') declared = txt.split(/\r?\n/).filter(l => l.trim()).length - 1;
     else {
