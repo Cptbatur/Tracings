@@ -1,7 +1,7 @@
 """python -m unittest test_notice_shapes    (texts at the end are the published notices)"""
 import unittest
 
-from notice_shapes import DAMAGED, extract_coordinates, notice_shapes
+from notice_shapes import DAMAGED, _printed, extract_coordinates, notice_shapes
 
 A, B, C, D = "57° 41´·00N., 2° 37´·00W.", "57° 42´·00N., 2° 37´·00W.", "57° 42´·00N., 2° 35´·00W.", "57° 41´·00N., 2° 35´·00W."
 FOUR = '\n'.join((A, B, C, D))
@@ -240,6 +240,11 @@ class Sentences(unittest.TestCase):
     def test_coast(self):
         self.check(['A4 coast=True'], f"1. Entry is prohibited in an area bounded by the coastline and the following positions:\n{FOUR}")
         self.check(['L2 coast=True'], f"1. Entry is prohibited in an area bounded by the coastline and the following positions:\n{A}\n{B}")
+
+    def test_a_note_does_not_round_a_position(self):  # 1440(P)/26
+        self.assertEqual(_printed([(-32.262167, 115.673333), (-33.319, 115.632)]), ["32° 15.73'S 115° 40.40'E", "33° 19.14'S 115° 37.92'E"])
+        self.assertEqual(_printed([(41.675, -69.935)]), ["41° 40.5'N 069° 56.1'W"])
+        self.assertEqual(_printed([(0.99999999, 1.00001667)]), ["01° 00.000'N 001° 00.001'E"])
 
     def test_coast_named_at_a_position(self):  # 2681(P)/16, 4211(T)/16
         self.check(['A4 coast=True'], f"1. Works are in progress within an area bounded by the following positions:\n{A} (shore)\n{B}\n{C}\n{D}")

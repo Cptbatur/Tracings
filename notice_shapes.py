@@ -796,15 +796,15 @@ def _advice_nm(sentence):
 
 # ---------------------------------------------------------------- outlines
 
-def _printed(point):
-    """41° 40.5'N 069° 56.1'W"""
-    return ' '.join(f"{int(v)}° {m:04.1f}'{letter}" if width == 2 else f"{int(v):03d}° {m:04.1f}'{letter}" for v, m, letter, width in (
-        (*_minutes(abs(point[0])), 'N' if point[0] >= 0 else 'S', 2), (*_minutes(abs(point[1])), 'E' if point[1] >= 0 else 'W', 3)))
+def _printed(points):
+    """["41° 40.5'N 069° 56.1'W", ...], with every decimal that the notice gives."""
+    minutes = [round(abs(v) * 60000) for p in points for v in p]  # thousandths of a minute
+    digits = next(d for d in (1, 2, 3) if d == 3 or all(m % 10 ** (3 - d) == 0 for m in minutes))
 
-
-def _minutes(value):
-    tenths = round(value * 600)
-    return tenths // 600, tenths % 600 / 10
+    def one(value, width, letters):
+        m = round(abs(value) * 60000)
+        return f"{m // 60000:0{width}d}° {m % 60000 / 1000:0{digits + 3}.{digits}f}'{letters[value < 0]}"
+    return [f"{one(lat, 2, 'NS')} {one(lon, 3, 'EW')}" for lat, lon in points]
 
 
 def _crosses_itself(points):
@@ -1113,7 +1113,7 @@ def _read(title, text, near=()):
                         name = None
                     if name is not None and not extra.get('status'):
                         ends = [pts[-1], pts[0]]
-                        shapes.append(_Shape('WORDS', [], x, {'names': [name + _printed(p) for p in ends]}, ends))
+                        shapes.append(_Shape('WORDS', [], x, {'names': [name + p for p in _printed(ends)]}, ends))
             elif kind == 'LINE' and n > 3 and not re.search(CABLE, title + sentence, re.IGNORECASE) and 'limit' not in sentence:
                 pts = x.points
                 if _distance_nm(pts[0], pts[-1]) < 0.25 * sum(_distance_nm(a, b) for a, b in zip(pts, pts[1:])):
