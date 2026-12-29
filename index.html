@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tracings — Bridge T&P Route Check</title>
 <meta name="theme-color" content="#060b14">
@@ -688,7 +689,9 @@ async function fetchStatusAndData() {
   try {
     const r = await fetch(DATA_URL);
     const d = await r.json();
-    S.tpRaw = d.notices || [];
+    // Part of a set must not look like a whole one. The numbers go into the page as they are, so they may hold no quotes or tags.
+    if (!Array.isArray(d.notices) || d.total_notices !== d.notices.length || !d.notices.every(n => /^[\w()/. -]{1,40}$/.test(n.id))) throw new Error('not a complete notice set');
+    S.tpRaw = d.notices;
     S.dataDate = (d.last_updated || '').slice(0, 10);
     S.week = d.latest_bulletin || '';
     S.dataWarnings = (Array.isArray(d.data_warnings) ? d.data_warnings : []).filter(w => typeof w === 'string'); // optional
@@ -767,10 +770,11 @@ function parseRT3(txt) {
      <WayPoint WPName=".." Lat="DMM" Lon="DMM"/>; Lat/Lon DERECE+ONDALIKDAKİKA
      (örn. Singapore: Lat="77.15" Lat 1°17.15'N → /60; AVL: Lat="3214.483" → 32°14.483'). */
   const wps = [];
-  const re = /<WayPoint\b[^>]*>/gi;
+  const re = /<WayPoint\b[^>]*>?/gi; // an open tag is read to the end once, not again from every place
   let m;
   while ((m = re.exec(txt)) !== null) {
     const tag = m[0];
+    if (!tag.endsWith('>')) continue;
     const nm = /WPName="([^"]*)"/i.exec(tag);
     const la = /Lat="([^"]*)"/i.exec(tag);
     const lo = /Lon="([^"]*)"/i.exec(tag);
@@ -920,7 +924,9 @@ function parseGPX(txt) {
 }
 
 /* Rota dosyasını okur. Eksik okunan dosya kabul edilmez: kısalmış rota denetlenmiş gibi görünürdü. */
+const MAX_WAYPOINTS = 5000; // the longest planned route seen has 207. Same in mobile/src/core/routeFile.ts
 function readRouteFile(name, ab) {
+  if (ab.byteLength > 5e6) throw new Error('the file is larger than 5 MB, route files are much smaller');
   let fmt = detectRouteFormat('', name, ab);
   if (fmt === 'DOCUMENT') throw new Error('this is a Word passage-plan document, not a route');
   let wps, declared, skipped = 0;
@@ -935,7 +941,7 @@ function readRouteFile(name, ab) {
     wps = parseRoute(txt, name);
     if (fmt === 'RT3') {
       const m = /<WayPoints\b[^>]*\bWPCount="(\d+)"/i.exec(txt);
-      declared = m ? Number(m[1]) : count(/<WayPoint\b[^>]*\bLat=/gi);
+      declared = m ? Number(m[1]) : (txt.match(/<WayPoint\b[^>]*/gi) || []).filter(t => /\bLat=/i.test(t)).length;
     } else if (fmt === 'CVT') declared = Math.max(count(/^\s*WP\s+\d+/gim), count(/^\s*Lat\b/gim));
     else if (fmt === 'NMEA') declared = count(/^\s*\$..WPL\b/gm);
     else if (fmt === 'CSV') declared = txt.split(/\r?\n/).filter(l => l.trim()).length - 1;
@@ -948,6 +954,7 @@ function readRouteFile(name, ab) {
   }
   if (wps.length !== declared) throw new Error(`the file is damaged or incomplete: ${wps.length} of ${declared} waypoints could be read`);
   if (wps.length < 2) throw new Error('no route found in this file');
+  if (wps.length > MAX_WAYPOINTS) throw new Error(`the file has ${wps.length} points: this is a recorded track, not a planned route`);
   return { fmt, wps, skipped };
 }
 
@@ -1761,9 +1768,12 @@ function renderSummary() {
 }
 // Problems the scraper found in the notice data: shown above every result, on screen and on paper.
 const STALE_AFTER_DAYS = 10; // weekly update; same limit in the mobile app
-const dataAge = () => S.dataDate ? Math.floor((Date.now() - Date.parse(S.dataDate)) / 864e5) : 0;
+const dataAge = () => S.tpRaw.length ? Math.floor((Date.now() - Date.parse(S.dataDate)) / 864e5) : 0; // not a number: no date
+// A device with a wrong date cannot see that the notices are old. Same words as mobile/src/data/sync.ts.
+const ageProblem = () => dataAge() > STALE_AFTER_DAYS ? [`Notices are ${dataAge()} days old. Newer T&P notices may be missing.`]
+  : !(dataAge() >= -1) ? ['The age of the notices is not known: their date is later than the date of this device. Check the date of the device.'] : [];
 const dataWarningHtml = () => {
-  const list = [...(dataAge() > STALE_AFTER_DAYS ? [`Notices are ${dataAge()} days old. Newer T&P notices may be missing.`] : []), ...(S.dataWarnings || [])];
+  const list = [...ageProblem(), ...(S.dataWarnings || [])];
   return list.length ? `<b>Problem in the notice data. Notices can be missing or out of date.</b>${list.map(w => `<p>${escapeHtml(w)}</p>`).join('')}` : '';
 };
 function filterReport() {
