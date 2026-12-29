@@ -826,6 +826,7 @@ function parseDMM(s) {
   /* "9°22.900024N" / "79°55.140137W" (CVT derece işareti 0xB0/0xF8 olabilir) → ondalık derece */
   const m = /(\d+)\s*[°\u00b0\u00f8]?\s*([\d.]+)\s*([NSEW])/i.exec(s || '');
   if (!m) return NaN;
+  if (!(parseFloat(m[2]) < 60)) return NaN; // not a position
   let v = parseFloat(m[1]) + parseFloat(m[2]) / 60;
   if (/[SW]/i.test(m[3])) v = -v;
   return v;
@@ -877,7 +878,10 @@ function parseCSV(txt) {
     const m = wpl.exec(ln.trim());
     if (m) {
       nmeaHit = true;
+      const sum = /^\$([ -)+-~]*)\*([0-9A-F]{2})$/i.exec(ln.trim()); // NMEA 0183: all characters between $ and * (not checked for a name with other letters)
+      if (sum && [...sum[1]].reduce((x, ch) => x ^ ch.charCodeAt(0), 0) !== parseInt(sum[2], 16)) continue;
       const la = parseFloat(m[1]), lo = parseFloat(m[3]);
+      if (!(la % 100 < 60 && lo % 100 < 60)) continue; // not a position
       const lat = Math.floor(la / 100) + (la % 100) / 60;
       const lon = Math.floor(lo / 100) + (lo % 100) / 60;
       wps.push({ name: (m[5] || '').replace(/\*..$/, ''), lat: m[2] === 'S' ? -lat : lat, lon: m[4] === 'W' ? -lon : lon });
