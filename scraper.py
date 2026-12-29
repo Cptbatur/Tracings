@@ -672,8 +672,18 @@ def _known_ids():
     """Eldeki veri dosyasindaki notice numaralari."""
     return {n["id"] for n in (_present_data() or {"notices": []})["notices"]}
 
+def full_title(n):
+    """Uzun baslik bultende ikinci satira tasar; "Source:" satirina kadar olan kisim basliktir. Emin degilse baslik aynen kalir."""
+    lines = n["text"].split("\n")
+    source = next((i for i, l in enumerate(lines[:4]) if l.startswith("Source:")), 0)
+    if source < 2 or lines[0].strip() != f'{n["id"]} {n["title"]}':
+        return n["title"]
+    return " ".join([n["title"], *(l.strip() for l in lines[1:source])])
+
 def build_result(notices, newest_weekly, list_date, warnings):
     """Tarih ve hafta en basta: telefonun yeni hafta uyarisi dosyanin yalniz ilk 1 KB'ini okur (mobile/src/alerts/newWeek.ts)."""
+    for n in notices:  # sekiller okunduktan sonra: baslik yalniz ekranda gosterilir, okumayi degistirmez
+        n["title"] = full_title(n)
     result = {"last_updated": datetime.now(timezone.utc).isoformat()}
     if newest_weekly:
         d, week = newest_weekly

@@ -68,6 +68,16 @@ class Cancels(unittest.TestCase):
         self.assertEqual([(n["status"], n.get("cancel_reason"), n["cancelled_by"]) for n in ns],
                          [("cancelled", "chart-withdrawn", "W"), ("cancelled", None, "E"), ("active", None, None)])
 
+class FullTitle(unittest.TestCase):
+    def test_title_over_two_lines(self):
+        def title(text, title="NORTH SEA - Works. Submarine"):
+            return s.full_title({"id": "1(P)/26", "title": title, "text": text})
+        self.assertEqual(title("1(P)/26 NORTH SEA - Works. Submarine\ncable.\nSource: X\n1. Text"), "NORTH SEA - Works. Submarine cable.")
+        for text in ("1(P)/26 NORTH SEA - Works. Submarine\nSource: X", "1(P)/26 NORTH SEA - Works. Submarine\ncable.\n1. Text",
+                     "1(P)/26 Other\ncable.\nSource: X"):
+            self.assertEqual(title(text), "NORTH SEA - Works. Submarine")
+
+
 class LastCheckBeforeWriting(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
