@@ -667,7 +667,7 @@ const S = {
   statusFilter: 'ACTIVE' /* S6: varsayılan sadece aktif (KAPTAN S4: ekranda sadece aktifler) */
 };
 
-const DATA_URL = './data/tp_notices.json?v=' + Date.now();
+const DATA_URL = './data/tp_notices.json';
 
 function switchTab(t, autoFit = true) {
   document.querySelectorAll('.tab').forEach(e => e.classList.remove('active'));
@@ -690,7 +690,7 @@ function switchTab(t, autoFit = true) {
 
 async function fetchStatusAndData() {
   try {
-    const r = await fetch(DATA_URL);
+    const r = await fetch(DATA_URL, { cache: 'no-cache' }); // same address as in sw.js, so that a first visit does not load the notices twice
     const d = await r.json();
     // Part of a set must not look like a whole one. The numbers go into the page as they are, so they may hold no quotes or tags.
     if (!Array.isArray(d.notices) || d.total_notices !== d.notices.length || !d.notices.every(n => /^[\w()/. -]{1,40}$/.test(n.id) && typeof n.title === 'string' && typeof n.text === 'string')) throw new Error('not a complete notice set');
@@ -737,9 +737,22 @@ function detectRouteFormat(txt, filename, buf) {
     return 'RTE';
   }
   if (head.includes('$') && (head.includes('WPL') || head.includes('RTE'))) return 'NMEA';
-  if (/\bLat\b.*\bLon\b/i.test(head.slice(0, 800)) && /[0-9]/.test(head)) return 'CSV';
+  if (csvColumns(head.split(/\r?\n/).find(l => l.trim()) || '')) return 'CSV';
   return 'BILINMIYOR';
 }
+
+/** The separator and the columns of a CSV header, or nothing when it has no latitude and longitude. Same in the app. */
+function csvColumns(line) {
+  const separator = (/[;\t]/.exec(line) || [','])[0];
+  const head = line.split(separator).map(h => h.trim().toLowerCase());
+  const at = re => head.findIndex(h => re.test(h));
+  const lat = at(/^(lat|latitude|enlem)$/), lon = at(/^(lon|lng|long|longitude|boylam)$/);
+  return lat < 0 || lon < 0 ? undefined : { separator, width: head.length, lat, lon, name: at(/^(name|wpt|wp|isim|waypoint)$/) };
+}
+
+/** A number that is whole: parseFloat reads "50,5" as 50, up to 60 NM away. Same in the app. */
+const wholeNumber = s => /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test((s || '').trim()) ? Number(s) : NaN;
+const isPosition = (lat, lon, maxLon = 180) => Math.abs(lat) <= 90 && Math.abs(lon) <= maxLon;
 
 function parseRoute(txt, filename) {
   const fmt = detectRouteFormat(txt, filename);
@@ -781,9 +794,9 @@ function parseRT3(txt) {
     const nm = /WPName="([^"]*)"/i.exec(tag);
     const la = /Lat="([^"]*)"/i.exec(tag);
     const lo = /Lon="([^"]*)"/i.exec(tag);
-    const lat = la ? parseFloat(la[1]) / 60 : NaN;
-    const lon = lo ? parseFloat(lo[1]) / 60 : NaN;
-    if (!isNaN(lat) && !isNaN(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 540)
+    const lat = wholeNumber(la && la[1]) / 60;
+    const lon = wholeNumber(lo && lo[1]) / 60;
+    if (isPosition(lat, lon, 540))
       wps.push({ name: nm ? nm[1] : '', lat, lon: wrapLon(lon), gc: /\bLegType="1"/i.test(tag),
         xtd: readXtd(planned(/PortXTE="([^"]*)"/i.exec(tag)?.[1]), planned(/StbXTE="([^"]*)"/i.exec(tag)?.[1])) }); /* 1 = bu noktaya great circle */
   }
@@ -888,18 +901,15 @@ function parseCSV(txt) {
     }
   }
   if (nmeaHit) return wps.filter(w => Math.abs(w.lat) <= 90 && Math.abs(w.lon) <= 180);
-  const head = lines[0].split(/[,;\t]/).map(h => h.trim().toLowerCase());
-  const li = head.findIndex(h => /^(lat|latitude|enlem)$/.test(h));
-  const oi = head.findIndex(h => /^(lon|lng|long|longitude|boylam)$/.test(h));
-  const ni = head.findIndex(h => /^(name|wpt|wp|isim|waypoint)$/.test(h));
-  if (li < 0 || oi < 0) return wps; /* lat/lon kolonu yoksa boş */
+  const col = csvColumns(lines[0]);
+  if (!col) return wps; /* lat/lon kolonu yoksa boş */
+  /* Yalnız ondalık derece: "1 17.1N" yanlış mevki verirdi. */
+  const num = v => /^\s*[+-]?\d+(?:[.,]\d+)?\s*$/.test(v || '') ? parseFloat(v.replace(',', '.')) : NaN;
   for (let i = 1; i < lines.length; i++) {
-    const c = lines[i].split(/[,;\t]/);
-    /* Yalnız ondalık derece: "1 17.1N" veya kolon kaydıran ondalık virgül yanlış mevki verirdi. */
-    const num = v => /^\s*[+-]?\d+(?:[.,]\d+)?\s*$/.test(v || '') && c.length === head.length ? parseFloat(v.replace(',', '.')) : NaN;
-    const lat = num(c[li]), lon = num(c[oi]);
-    if (!isNaN(lat) && !isNaN(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
-      wps.push({ name: ni >= 0 ? (c[ni] || '').trim() : '', lat, lon });
+    const c = lines[i].split(col.separator);
+    if (c.length !== col.width) continue; /* kolon kaymış */
+    const lat = num(c[col.lat]), lon = num(c[col.lon]);
+    if (isPosition(lat, lon)) wps.push({ name: col.name >= 0 ? (c[col.name] || '').trim() : '', lat, lon });
   }
   return wps;
 }
@@ -909,9 +919,9 @@ function parseRTZ(txt) {
   const wps = [];
   doc.querySelectorAll('waypoint').forEach(w => {
     const pos = w.querySelector('position');
-    const lat = parseFloat(pos ? pos.getAttribute('lat') : w.getAttribute('lat'));
-    const lon = parseFloat(pos ? pos.getAttribute('lon') : w.getAttribute('lon'));
-    if (!isNaN(lat) && !isNaN(lon)) {
+    const lat = wholeNumber((pos || w).getAttribute('lat'));
+    const lon = wholeNumber((pos || w).getAttribute('lon'));
+    if (isPosition(lat, lon)) { // a point left out is refused in readRouteFile
       const leg = w.querySelector('leg');
       wps.push({ name: (w.getAttribute('name') || '').trim(), lat, lon, gc: /^orthodrome$/i.test((leg && leg.getAttribute('geometryType')) || ''),
         xtd: leg ? readXtd(leg.getAttribute('portsideXTD'), leg.getAttribute('starboardXTD')) : undefined,
@@ -925,18 +935,13 @@ function parseGPX(txt) {
   const doc = new DOMParser().parseFromString(txt, 'application/xml');
   const wps = [];
   const gpxName = pt => ([...pt.children].find(c => c.localName === 'name')?.textContent || '').trim();
-  doc.querySelectorAll('rtept').forEach(pt => {
-    const lat = parseFloat(pt.getAttribute('lat'));
-    const lon = parseFloat(pt.getAttribute('lon'));
-    if (!isNaN(lat) && !isNaN(lon)) wps.push({ name: gpxName(pt), lat, lon });
+  let points = doc.querySelectorAll('rtept');
+  if (!points.length) points = doc.querySelectorAll('trkpt');
+  if (new Set([...points].map(pt => pt.parentNode)).size > 1) throw new Error('the file holds more than one route or track, export only the route to check');
+  points.forEach(pt => {
+    const lat = wholeNumber(pt.getAttribute('lat')), lon = wholeNumber(pt.getAttribute('lon'));
+    if (isPosition(lat, lon)) wps.push({ name: gpxName(pt), lat, lon });
   });
-  if (!wps.length) {
-    doc.querySelectorAll('trkpt').forEach(pt => {
-      const lat = parseFloat(pt.getAttribute('lat'));
-      const lon = parseFloat(pt.getAttribute('lon'));
-      if (!isNaN(lat) && !isNaN(lon)) wps.push({ name: gpxName(pt), lat, lon });
-    });
-  }
   return wps;
 }
 
@@ -2103,8 +2108,9 @@ if (APP) {
   tellApp({ ready: true });
 } else {
   filterReport();
-  fetchStatusAndData();
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js').catch(() => {}); // opens without internet
+  fetchStatusAndData().then(() => {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js').catch(() => {}); // opens without internet
+  });
   if (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) {
     document.getElementById('install-hint').hidden = !!navigator.standalone;
     document.querySelectorAll('input[type=file]').forEach(i => i.removeAttribute('accept')); // iOS does not know .rtz, .rt3: they could not be chosen

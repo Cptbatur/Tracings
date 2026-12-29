@@ -680,6 +680,14 @@ def full_title(n):
         return n["title"]
     return " ".join([n["title"], *(l.strip() for l in lines[1:source])])
 
+def old_bulletin(newest_weekly, today):
+    """UKHO bir bulteni kapak tarihinden 1-2 hafta once yayimlar. Kapak tarihi gecmisse yenisi cikmis olmali:
+    site eski haftayi gosteriyorsa indirme hata vermez, bu uyari olmadan eski veri yeni gorunurdu."""
+    if newest_weekly is None or newest_weekly[0] >= today:
+        return []
+    d, week = newest_weekly
+    return [f"The newest weekly bulletin read is {week:02d}/{d.year % 100:02d} ({d}); newer bulletins may be missing"]
+
 def build_result(notices, newest_weekly, list_date, warnings):
     """Tarih ve hafta en basta: telefonun yeni hafta uyarisi dosyanin yalniz ilk 1 KB'ini okur (mobile/src/alerts/newWeek.ts)."""
     for n in notices:  # sekiller okunduktan sonra: baslik yalniz ekranda gosterilir, okumayi degistirmez
@@ -931,6 +939,7 @@ def process_pdfs(run_download=True, repair=True):
 
     add_shapes(notices)
 
+    warnings += old_bulletin(newest_weekly, datetime.now(timezone.utc).date())
     result = build_result(notices, newest_weekly, current.date if current else None, warnings)
 
     before = _present_data()
